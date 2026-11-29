@@ -7,12 +7,14 @@ All connections are on the **J12 header of the PIC32MZ EF Starter Kit**. Pin fun
 
 This page is generated from the same tables that are printed at the top of every source file.
 
-## Current wiring (v3.2: v2.0 with the Bluefruit CS on pin 40)
+## Current wiring (v3.3: no relay, PIC on USB, Bluefruit VIN on pin 17)
+
+The 7805 failed on Nov 28 and the relay came out: the battery feeds the ESCs directly (PDB), the kit runs on the laptop's USB, and every stop sets the ESCs to 1000 us. The seesaw (Seesaw.X v2.0) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only.
 
 | J12 pin | PIC32 pin | Connected to |
 |---|---|---|
 | 1 | +3.3 V | IMU 3V3 |
-| 2 | +5V_EXT (input) | +5 V from the 7805 on the power/relay board (powers the kit) and Bluefruit VIN |
+| 2 | +5V_EXT (input) | **nothing since v3.3** (was +5 V from the 7805; dead on USB power) |
 | 6 | GND | IMU GND |
 | 7 | RA14 -> SDI1 (`SDI1R=13`) | SPI1 MISO: IMU SDO + Bluefruit MISO |
 | 8 | RG6 = U2RX | **PC serial, never wire** |
@@ -22,16 +24,17 @@ This page is generated from the same tables that are printed at the top of every
 | 12 | RF2 -> OC2 (`RPF2R=11`) | ESC 2 front-right signal |
 | 14 | GND | ESC 1 signal ground |
 | 16 | RK1 | IMU CS |
+| 17 | +3.3 V | **Bluefruit VIN (v3.3)** |
 | 19 | RF5 -> OC4 (`RPF5R=11`) | ESC 4 back-right signal |
 | 20 | GND | ESC 2 signal ground |
 | 21 | RF4 -> OC3 (`RPF4R=11`) | ESC 3 back-left signal |
 | 23 | RD1 = SCK1 | SPI1 clock: IMU SCL + Bluefruit SCK |
 | 25 | GND | ESC 3 signal ground |
 | 30 | GND | ESC 4 signal ground |
-| 33 | RK4 | Relay CH1: HIGH = motor power on, LOW / reset = power cut |
-| 34 | GND | Power/relay board GND |
+| 33 | RK4 | Relay CH1 up to v3.2 (still driven LOW, nothing wired since v3.3) |
+| 34 | GND | Power/relay board GND up to v3.2 |
 | 37 | RD10 -> SDO1 (`RPD10R=5`) | SPI1 MOSI: IMU SDA + Bluefruit MOSI |
-| 40 | RJ3 (digital only) | Bluefruit CS (v3.2; pin 13 up to v3.1) |
+| 40 | RJ3 (digital only) | Bluefruit CS (from v3.2; pin 13 up to v3.1) |
 
 Kit parts used by the code:
 
@@ -301,6 +304,30 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
+### Seesaw.X v2.0 - the seesaw v2 print: one PID on 2 ESCs, any angle -25..25, step tests and sequences  (CURRENT seesaw)  (2026-11-29)
+
+[`firmware/02_seesaw/04_seesaw_v2`](../firmware/02_seesaw/04_seesaw_v2)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU on the hub seat: X arrow ALONG THE AXLE, 'L' side toward ESC 1 -> beam angle = roll, + = LEFT arm up
+ESC 1 LEFT arm ... signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 RIGHT arm .. signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 / 4 outputs  pins 21 / 19 held at 1000 us, nothing plugged in
+ESC red 5 V wires . NOT connected
+Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
+                   (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
+PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
 ### Drone.X v0.1 - first 4-motor firmware (SewSaw code moved to the quad)  (2026-11-18)
 
 [`firmware/03_drone/v0.1_first_drone_firmware`](../firmware/03_drone/v0.1_first_drone_firmware)
@@ -478,7 +505,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Drone.X v3.2 - v3.1 with the Bluefruit CS on J12 pin 40 (RJ3)  (CURRENT)  (2026-11-26)
+### Drone.X v3.2 - v3.1 with the Bluefruit CS on J12 pin 40 (RJ3)  (2026-11-26)
 
 [`firmware/03_drone/v3.2_ble_cs_pin40`](../firmware/03_drone/v3.2_ble_cs_pin40)
 
@@ -501,6 +528,30 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
+### Drone.X v3.3 - AUTO-TUNE (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets, no relay  (CURRENT)  (2026-11-29)
+
+[`firmware/03_drone/v3.3_autotune_no_relay`](../firmware/03_drone/v3.3_autotune_no_relay)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
+Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
+                   (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
+PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
 ## Pin history in one line each
 
 - **IMU:** I2C2 on pins 3/5 (Nov 4 draft, seesaw single file).
@@ -510,5 +561,6 @@ Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
   - CS on pin 13 up to v3.1; **pin 40 (RJ3) from v3.2** (Nov 26).
   - VIN on pin 2 (5 V) in the Nov 4 draft, v0.2 and v2.0.
   - VIN on pin 1 (3.3 V) in v1.0-v1.2.
+  - VIN on **pin 17 (3.3 V) from v3.3** (pin 2 is dead on USB power).
 - **ESCs:** pins 11/12 (2 seesaw motors), then 11/12/21/19 for the quad. Grounds on 14/20/25/30.
-- **Relay:** RK4 = pin 33, from v1.0 on.
+- **Relay:** RK4 = pin 33, v1.0 - v3.2. **Removed in v3.3** (battery straight to the ESCs).

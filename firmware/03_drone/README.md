@@ -1,4 +1,4 @@
-# Drone firmware: Drone.X v0.1 to v3.1
+# Drone firmware: Drone.X v0.1 to v3.3
 
 Each folder is a complete MPLAB X project (`Drone.X`). v0.2 is source only.
 v1.1 and later also have **host tests**: they run the firmware logic on a PC with gcc (`sh host_tests/run_tests.sh`).
@@ -17,7 +17,9 @@ v1.1 and later also have **host tests**: they run the firmware logic on a PC wit
 
 **v3.1** adds live + / - per motor (the app's motor adjust buttons) to stop a yaw spin.
 
-See [`v3.2_ble_cs_pin40/HOW_TO_RUN.md`](v3.2_ble_cs_pin40/HOW_TO_RUN.md).
+**v3.3** adds the **auto-tune** (on the dowel the drone finds its own roll or pitch gains and its lean offset) and drops the relay.
+
+See [`v3.3_autotune_no_relay/HOW_TO_RUN.md`](v3.3_autotune_no_relay/HOW_TO_RUN.md).
 
 | Version | Date | What changed | Status |
 |---|---|---|---|
@@ -34,4 +36,5 @@ See [`v3.2_ble_cs_pin40/HOW_TO_RUN.md`](v3.2_ble_cs_pin40/HOW_TO_RUN.md).
 | [`v2.0_phone_app_relay_heartbeat`](v2.0_phone_app_relay_heartbeat) | 2026-11-23 | Phone app over Bluetooth. Simple blocking Bluefruit driver that shares SPI1 IMU-first. Relay kill. 500 ms heartbeat. Step-test arrays go to the phone. | Builds in MPLAB X with XC32 and was flown on the tethered bench (Nov 24). Host tests pass. The copy on the laptop has TIP_LIMIT 60 (this repo copy: 75). Replaced by v3.0 (two PIDs). |
 | [`v3.0_two_pid_roll_pitch`](v3.0_two_pid_roll_pitch) | 2026-11-25 | Professor's notes: roll PID + pitch PID, each ESC its own pulse ($T\pm PC\pm RC$), one axis at a time (`A,1` / `A,2` / `A,3`), one throttle, soft start, per-motor trims, 60 deg cutoff. | Builds in MPLAB X with XC32 (built on the laptop Nov 25). The drone spinning counterclockwise on the tether led to v3.1. Host tests pass (78 checks, including a simulated flight with the real 4 ms loop). |
 | [`v3.1_motor_adjust_buttons`](v3.1_motor_adjust_buttons) | 2026-11-25 | v3.0 + live + / - per motor (`O,fl,fr,rl,rr`, the app's motor adjust and turn CW / CCW buttons) for a yaw spin on the tether. | Built in MPLAB on the laptop (Nov 25). v3.0 plus the O command. Host tests pass (87 checks). Replaced by v3.2 (same code, Bluefruit CS on pin 40). |
-| [`v3.2_ble_cs_pin40`](v3.2_ble_cs_pin40) | 2026-11-26 | v3.1 with the Bluefruit CS moved from J12 pin 13 (RJ13) to pin 40 (RJ3). **Current.** | CURRENT. v3.1 with the Bluefruit CS moved from pin 13 (RJ13) to pin 40 (RJ3); nothing else changed. Host tests pass (87 checks; the Bluetooth simulation checks CS on RJ3 for every byte). Not yet built in MPLAB. |
+| [`v3.2_ble_cs_pin40`](v3.2_ble_cs_pin40) | 2026-11-26 | v3.1 with the Bluefruit CS moved from J12 pin 13 (RJ13) to pin 40 (RJ3). | v3.1 with the Bluefruit CS moved from pin 13 (RJ13) to pin 40 (RJ3); nothing else changed. Host tests pass (87 checks; the Bluetooth simulation checks CS on RJ3 for every byte). Flown on the dowel Nov 27-28. Replaced by v3.3 (auto-tune, no relay). |
+| [`v3.3_autotune_no_relay`](v3.3_autotune_no_relay) | 2026-11-29 | **Auto-tune** (`AT`: two relay tests on the dowel -> Kp, Ki, Kd for 3 rules + the lean offset), lean offsets (`F`), **no relay** (battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17). **Current.** | CURRENT. On the dowel the drone finds its own roll or pitch gains (AT: a rate relay test, then an angle relay test, Astrom-Hagglund) and the lean offset that holds it level. No relay: the 7805 failed, the battery feeds the ESCs directly and the PIC runs on USB. Host tests pass (98 checks, including the auto-tune on a simulated dowel rig over 17 variations). Not yet built in MPLAB. |

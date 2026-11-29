@@ -8,8 +8,11 @@ arrays to the phone).
 |---|---|---|
 | [`v2.0_2026-11-23`](v2.0_2026-11-23) | 2026-11-23 | Drone.X v2.0 (pitch PID only) |
 | [`v3.0_two_axis_2026-11-25`](v3.0_two_axis_2026-11-25) | 2026-11-25 | Drone.X v3.0 (roll + pitch PIDs) |
-| [`v3.1_motor_adjust_2026-11-25_CURRENT`](v3.1_motor_adjust_2026-11-25_CURRENT) | 2026-11-25 | Drone.X v3.1 / v3.2 (adds + / - per motor, turn CW / CCW) - **current** |
+| [`v3.1_motor_adjust_2026-11-25`](v3.1_motor_adjust_2026-11-25) | 2026-11-25 | Drone.X v3.1 / v3.2 (adds + / - per motor, turn CW / CCW) |
+| [`v3.2_autotune_2026-11-29_CURRENT`](v3.2_autotune_2026-11-29_CURRENT) | 2026-11-29 | Drone.X v3.3 (auto-tune card, lean offsets, no relay) - **current** |
 | [`build_scripts`](build_scripts) | | How the APKs were built without Android Studio (javac + dx + aapt2 + a v1/v2/v3 signer). The signing key is **not** in the repo. |
+
+The seesaw has its own app: [`../android_seesaw_tuner`](../android_seesaw_tuner).
 
 Install: copy `DroneTuner.apk` to the phone and open it (allow "install unknown apps" once).
 To build it yourself, open `android_app/` in Android Studio (minSdk 24, targetSdk 33) and press Run.

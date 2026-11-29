@@ -1,0 +1,52 @@
+/* =============================================================================================
+ *  ELC275 DRONE PROJECT  -  Ethan DiMeo
+ *  File    : firmware/03_drone/v3.3_autotune_no_relay/Drone.X/rig.h
+ *  What    : Which rig this build drives (RIG_SEESAW) and how motor power is wired (NO_RELAY:
+ *            battery straight to the ESCs).
+ *  Version : v3.3   |   Date: 2026-11-29
+ *  Status  : CURRENT. On the dowel the drone finds its own roll or pitch gains (AT: a rate
+ *            relay test, then an angle relay test, Astrom-Hagglund) and the lean offset that
+ *            holds it level. No relay: the 7805 failed, the battery feeds the ESCs directly and
+ *            the PIC runs on USB. Host tests pass (98 checks, including the auto-tune on a
+ *            simulated dowel rig over 17 variations). Not yet built in MPLAB.
+ *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
+ *            60 MHz PBCLK)
+ * ---------------------------------------------------------------------------------------------
+ *  J12 PINOUT FOR THIS VERSION  (PIC32MZ EF Starter Kit, J12 header)
+ *    IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+ *      3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+ *      SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+ *    ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ *    ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ *    ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ *    ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ *    ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
+ *    Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+ *      VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+ *      SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+ *    Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000
+ *      us to the ESCs
+ *                       (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the
+ *      battery to cut motor power.
+ *    PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+ *    PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+ *      pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+ *    Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+ * ============================================================================================ */
+
+#ifndef RIG_H
+#define RIG_H
+
+// ELC 275 capstone - which rig this build drives, and how its motor power is wired.
+// Ethan DiMeo
+//
+// RIG_SEESAW 0 = the drone (4 ESCs, roll PID + pitch PID). The seesaw project sets 1.
+// NO_RELAY   1 = v3.3 wiring: the battery goes straight to the ESCs (the relay and the
+//                7805 are out). The PIC runs on the laptop's USB. "Motors off" then means
+//                1000 us to every ESC; only unplugging the battery cuts motor power.
+//            0 = relay on J12 pin 33 (RK4 high = motor power on), as in v3.2.
+
+#define RIG_SEESAW 0
+#define NO_RELAY   1
+
+#endif

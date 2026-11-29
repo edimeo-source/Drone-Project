@@ -1,0 +1,1 @@
+Seesaw v2.0 (Nov 29) - built from drone v3.3: ONE PID (beam angle = roll) on ESC 1 (left arm, pin 11) and ESC 2 (right arm, pin 12), target angles +/-25 deg, step tests (R), SEQUENCES (Q: several angles in one recorded run), lean offset (F/FR), live +/- per motor (O), phone app + PC tuner over the same protocol, NO_RELAY. No auto-tune (that is in the drone firmware).

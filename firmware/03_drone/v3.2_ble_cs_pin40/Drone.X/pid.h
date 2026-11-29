@@ -3,9 +3,9 @@
  *  File    : firmware/03_drone/v3.2_ble_cs_pin40/Drone.X/pid.h
  *  What    : PID function prototype and the loop time.
  *  Version : v3.2   |   Date: 2026-11-26
- *  Status  : CURRENT. v3.1 with the Bluefruit CS moved from pin 13 (RJ13) to pin 40 (RJ3);
- *            nothing else changed. Host tests pass (87 checks; the Bluetooth simulation checks
- *            CS on RJ3 for every byte). Not yet built in MPLAB.
+ *  Status  : v3.1 with the Bluefruit CS moved from pin 13 (RJ13) to pin 40 (RJ3); nothing else
+ *            changed. Host tests pass (87 checks; the Bluetooth simulation checks CS on RJ3 for
+ *            every byte). Flown on the dowel Nov 27-28. Replaced by v3.3 (auto-tune, no relay).
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------

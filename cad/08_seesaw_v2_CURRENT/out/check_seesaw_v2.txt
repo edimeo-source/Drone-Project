@@ -1,0 +1,76 @@
+SEESAW v2 - fit check (mm, cm3)
+============================================================
+1. Assembled at level: pairs that touch must not overlap
+   hub          x arm_left    :   0.0000
+   hub          x arm_right   :   0.0000
+   hub          x bolt        :   0.0000
+   hub          x bearings    :   0.0000
+   hub          x imu         :   0.0000
+   hub          x upright_px  :   0.0000
+   hub          x upright_nx  :   0.0000
+   upright_px   x bolt        :   0.0000
+   upright_nx   x bolt        :   0.0000
+   spacer_px    x upright_px  :   0.0000
+   spacer_nx    x upright_nx  :   0.0000
+   spacer_px    x bearings    :   0.0000
+   upright_px   x base        :   0.0000
+   upright_nx   x base        :   0.0000
+   stop_post_l  x base        :   0.0000
+   stop_post_r  x base        :   0.0000
+   kit          x base        :   0.0000
+   battery      x base        :   0.0000
+   pdb          x base        :   0.0000
+   ble          x base        :   0.0000
+   arm_left     x escs        :   0.0000
+   arm_right    x escs        :   0.0000
+   arm_left     x motors      :   0.0000
+   arm_right    x motors      :   0.0000
+   -> all clear
+
+2. Beam swept: hub + arms + motors + ESCs + IMU tilted, against everything that stays put
+     +0.0 deg: clear
+    +10.0 deg: clear
+    -10.0 deg: clear
+    +20.0 deg: clear
+    -20.0 deg: clear
+    +28.0 deg: clear
+    -28.0 deg: clear
+    +29.5 deg: clear
+    -29.5 deg: clear
+    +30.5 deg: arm_right/stop_post_r 8.639
+    -30.5 deg: arm_left/stop_post_l 8.639
+   -> free inside +/-29 deg, only the stop posts touched at +/-30.5: YES
+
+3. Props (10 in discs, 8 mm thick for blade twist) at the stops
+   +30.0 deg: lowest prop tip z =  -160.4   table z = -185.0   clearance  24.6
+   -30.0 deg: lowest prop tip z =  -160.4   table z = -185.0   clearance  24.6
+   props vs uprights, base, posts, kit, battery, PDB, Bluefruit at 0 and +/-30 deg: clear
+
+4. Balance (does the beam hang a little under the axle?)
+   hub                88.1 g at z   -8.2
+   arm_left           28.8 g at z  -16.5
+   arm_right          28.8 g at z  -16.5
+   motor              65.0 g at z   +4.0
+   prop               10.0 g at z  +22.0
+   ESC                30.0 g at z   -3.0
+   motor              65.0 g at z   +4.0
+   prop               10.0 g at z  +22.0
+   ESC                30.0 g at z   -3.0
+   608 outer rings    12.0 g at z   +0.0
+   IMU                 3.0 g at z  +14.0
+   screws              8.0 g at z   -5.0
+   beam: 379 g, center of mass -2.4 mm from the axle (below: hangs, self-righting a little)
+   gravity spring m g h = 8.8 mN m per rad (one motor at 1560 us gives about 9 mN per us x 0.225 m = 2 mN m per us)
+
+5. Print check (each part on the bed the way it prints)
+   hub            46.0 x   84.0 x   60.0  fits  watertight True  downward faces (bridges / holes)  6217.1 mm2  volume  157.8 cm3
+   arm_left       38.0 x  228.0 x   22.0  fits  watertight True  downward faces (bridges / holes)   895.6 mm2  volume   51.6 cm3
+   arm_right      38.0 x  228.0 x   22.0  fits  watertight True  downward faces (bridges / holes)   902.9 mm2  volume   51.6 cm3
+   upright_px    200.0 x  170.0 x   24.0  fits  watertight True  downward faces (bridges / holes)   201.0 mm2  volume  100.5 cm3
+   upright_nx    200.0 x  170.0 x   24.0  fits  watertight True  downward faces (bridges / holes)   201.0 mm2  volume  100.5 cm3
+   base          184.0 x  210.0 x   20.0  fits  watertight True  downward faces (bridges / holes)  2015.4 mm2  volume  243.0 cm3
+   stop_post_l    20.0 x   20.0 x   93.9  fits  watertight True  downward faces (bridges / holes)     5.3 mm2  volume   29.1 cm3
+   spacer         11.5 x   11.5 x    1.5  fits  watertight True  downward faces (bridges / holes)     0.0 mm2  volume    0.1 cm3
+   bushing        22.0 x   22.0 x    7.0  fits  watertight True  downward faces (bridges / holes)     0.0 mm2  volume    2.3 cm3
+   axle_pin       95.0 x   16.0 x   11.3  fits  watertight True  downward faces (bridges / holes)    53.6 mm2  volume    4.9 cm3
+   -> all fit a 220 mm bed (arms corner to corner) and are watertight
