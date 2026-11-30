@@ -22,7 +22,7 @@
 //  Every method below has a '// ---- name()' title line with what it does.
 
 // =============================================================================
-//  ELC275 Drone Tuner (Android)          Ethan DiMeo          app 3.3.1 / firmware 3.5 and 3.6
+//  ELC275 Drone Tuner (Android)          Ethan DiMeo          app 3.3.2 / firmware 3.5 - 3.7
 //
 //  v3.3 (Nov 30), for firmware 3.5:
 //    - YAW: a 4th axis button (A,4: yaw only, on the floor, throttle just under liftoff), yaw gains
@@ -36,6 +36,7 @@
 //    - A Both run with yaw on also sends the heading (RY lines): drawn as a third line, and the
 //      four motors include YC (FL = T+PC+RC-YC, FR = T+PC-RC+YC, RL = T-PC+RC+YC, RR = T-PC-RC-YC).
 //  3.3.1 (Nov 30, pm): the safety line fits firmware 3.6 too (the motor-power relay is back there).
+//  3.3.2 (Nov 30, eve): the Yaw axis line says roll and pitch hold it level (firmware 3.7).
 //
 //  v3.2 (Nov 29), for firmware 3.3:
 //    - "Auto-tune" card: with the drone on the dowel the selected axis tunes itself (AT). Rule
@@ -239,7 +240,7 @@ public class MainActivity extends Activity implements View.OnClickListener, Hand
         col.setBackgroundColor(BG);
 
         // title + connection
-        TextView title = text("ELC275 Drone Tuner 3.3.1", 22, TEXT);
+        TextView title = text("ELC275 Drone Tuner 3.3.2", 22, TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         connectBtn = button("Connect", INPUT, "connect");
         col.addView(row(weight(title, 1), connectBtn));
@@ -924,7 +925,7 @@ public class MainActivity extends Activity implements View.OnClickListener, Hand
             axisBtn[i].setBackground(d);
         }
         axisText.setText("selected on the drone: " + (n == 1 ? "ROLL only (pitch correction 0)"
-                : n == 2 ? "PITCH only (roll correction 0)" : n == 4 ? "YAW only (on the floor; roll and pitch corrections 0)"
+                : n == 2 ? "PITCH only (roll correction 0)" : n == 4 ? "YAW only (on the floor; firmware 3.7: roll and pitch hold it level)"
                 : "ALL 3: roll + pitch + yaw (yaw only if its gains aren't 0)"));
         if (n == 4 && !Float.isNaN(num(ftAmpIn)) && num(ftAmpIn) < 10) ftAmpIn.setText("45");
         if (n != 4 && !Float.isNaN(num(ftAmpIn)) && num(ftAmpIn) > 20) ftAmpIn.setText("10");

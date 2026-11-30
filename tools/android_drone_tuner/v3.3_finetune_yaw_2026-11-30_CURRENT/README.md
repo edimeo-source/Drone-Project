@@ -1,6 +1,6 @@
-# Drone Tuner app v3.3.1  (2026-11-30)  - CURRENT
+# Drone Tuner app v3.3.2  (2026-11-30)  - CURRENT
 
-For **Drone.X v3.5 and v3.6** (fine tuner, yaw PID; v3.6 = the relay back). Everything in [3.2](../v3.2_autotune_2026-11-29), plus:
+For **Drone.X v3.5 - v3.7** (fine tuner, yaw PID; v3.6 = the relay back; v3.7 = yaw on the floor without tipping). Everything in [3.2](../v3.2_autotune_2026-11-29), plus:
 
 - **Yaw** axis button (`A,4`: yaw only, on the floor, throttle just under liftoff), next to Roll, Pitch and All 3.
   Yaw gains (`KY`), yaw target in the Hold card (`SY`, + = nose left), yaw lean offset (`F,r,p,y`). The live line shows the heading.
@@ -12,6 +12,7 @@ For **Drone.X v3.5 and v3.6** (fine tuner, yaw PID; v3.6 = the relay back). Ever
 - Target smoothing (`SF`), the dowel pull (`KG`, shown, cleared with one button, given back after a power cycle).
 - An All-3 run with yaw on draws the heading too, and the four motors include YC.
 - 3.3.1 (same day): the safety line under KILL fits firmware 3.6 (the relay opens on every stop) as well as 3.3 - 3.5 (no relay).
+- 3.3.2 (same day): the Yaw axis line says roll and pitch hold it level (firmware 3.7).
 
 | File | What it is |
 |---|---|
@@ -19,8 +20,8 @@ For **Drone.X v3.5 and v3.6** (fine tuner, yaw PID; v3.6 = the relay back). Ever
 | `android_app/` | Source: `MainActivity.java` (the whole app), `AndroidManifest.xml`, icons, Gradle files. |
 | `test/` | PC test (JVM): everything 3.2 tested, plus a yaw fine-tune from the phone, the 4-part target, RY lines and the yaw mixer, on REAL firmware 3.5 output (25 checks). |
 
-Status: built and signature-checked, tested on the PC against the firmware's own output. Not yet run on a phone with v3.5 / v3.6.
-Guide: [`HOW_TO_RUN.md`](../../../firmware/03_drone/v3.6_relay_back/HOW_TO_RUN.md).
+Status: built and signature-checked, tested on the PC against the firmware's own output; used on the phone with v3.5 / v3.6.
+Guide: [`HOW_TO_RUN.md`](../../../firmware/03_drone/v3.7_yaw_floor_level/HOW_TO_RUN.md).
 
-Test: run `sh host_tests/run_tests.sh` in [`firmware/03_drone/v3.6_relay_back`](../../../firmware/03_drone/v3.6_relay_back) first, then
+Test: run `sh host_tests/run_tests.sh` in [`firmware/03_drone/v3.7_yaw_floor_level`](../../../firmware/03_drone/v3.7_yaw_floor_level) first, then
 `ANDROID_JAR=<SDK>/platforms/android-33/android.jar sh test/run_test.sh` here.

@@ -4,14 +4,15 @@
  *  What    : Shared flight state (axis, throttle, gains, targets, lean offsets, RC, PC, the 4
  *            pulses; motor mode 3 = auto-tune) and the control-loop functions.
  *  Version : v3.6   |   Date: 2026-11-30
- *  Status  : CURRENT. The relay was fixed, so rig.h NO_RELAY = 0: ARM sends 1000 us, then
- *            closes the relay (RK4 high); every stop (X, SW1, heartbeat, phone disconnect, 60
- *            deg, spin guard, IMU) opens it. Also a second yaw guard (the heading 270 deg from
- *            its target, counted without the +/-180 wrap -> off: a backwards yaw on the floor
- *            never reaches 250 deg/s) and a yaw ATFAIL 2 that says to check the props. Fine
- *            tuner, yaw PID and everything else as v3.5. Host tests pass (49 in tune_test.c,
- *            including the relay through a fine-tune and backwards props). Not yet built in
- *            MPLAB.
+ *  Status  : Run the same day: the yaw tune on the floor tipped the drone over onto its props;
+ *            v3.7 fixes that. The relay was fixed, so rig.h NO_RELAY = 0: ARM sends 1000 us,
+ *            then closes the relay (RK4 high); every stop (X, SW1, heartbeat, phone disconnect,
+ *            60 deg, spin guard, IMU) opens it. Also a second yaw guard (the heading 270 deg
+ *            from its target, counted without the +/-180 wrap -> off: a backwards yaw on the
+ *            floor never reaches 250 deg/s) and a yaw ATFAIL 2 that says to check the props.
+ *            Fine tuner, yaw PID and everything else as v3.5. Host tests pass (49 in
+ *            tune_test.c, including the relay through a fine-tune and backwards props). Not yet
+ *            built in MPLAB.
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ arrays to the phone).
 | [`v3.0_two_axis_2026-11-25`](v3.0_two_axis_2026-11-25) | 2026-11-25 | Drone.X v3.0 (roll + pitch PIDs) |
 | [`v3.1_motor_adjust_2026-11-25`](v3.1_motor_adjust_2026-11-25) | 2026-11-25 | Drone.X v3.1 / v3.2 (adds + / - per motor, turn CW / CCW) |
 | [`v3.2_autotune_2026-11-29`](v3.2_autotune_2026-11-29) | 2026-11-29 | Drone.X v3.3 / v3.4 (auto-tune card, lean offsets, no relay) |
-| [`v3.3_finetune_yaw_2026-11-30_CURRENT`](v3.3_finetune_yaw_2026-11-30_CURRENT) | 2026-11-30 | Drone.X v3.5 / v3.6 (fine-tune card, yaw axis and gains; 3.3.1 = relay wording) - **current** |
+| [`v3.3_finetune_yaw_2026-11-30_CURRENT`](v3.3_finetune_yaw_2026-11-30_CURRENT) | 2026-11-30 | Drone.X v3.5 - v3.7 (fine-tune card, yaw axis and gains; 3.3.1 / 3.3.2 = wording) - **current** |
 | [`build_scripts`](build_scripts) | | How the APKs were built without Android Studio (javac + dx + aapt2 + a v1/v2/v3 signer). The signing key is **not** in the repo. |
 
 The seesaw has its own app: [`../android_seesaw_tuner`](../android_seesaw_tuner).

@@ -5,19 +5,20 @@
  *            stick-slip), floor (yaw with grip), free flight, motor lag, 50 Hz ESC frames, gyro
  *            noise, gusts.
  *  Version : v3.6   |   Date: 2026-11-30
- *  Status  : CURRENT. The relay was fixed, so rig.h NO_RELAY = 0: ARM sends 1000 us, then
- *            closes the relay (RK4 high); every stop (X, SW1, heartbeat, phone disconnect, 60
- *            deg, spin guard, IMU) opens it. Also a second yaw guard (the heading 270 deg from
- *            its target, counted without the +/-180 wrap -> off: a backwards yaw on the floor
- *            never reaches 250 deg/s) and a yaw ATFAIL 2 that says to check the props. Fine
- *            tuner, yaw PID and everything else as v3.5. Host tests pass (49 in tune_test.c,
- *            including the relay through a fine-tune and backwards props). Not yet built in
- *            MPLAB.
+ *  Status  : Run the same day: the yaw tune on the floor tipped the drone over onto its props;
+ *            v3.7 fixes that. The relay was fixed, so rig.h NO_RELAY = 0: ARM sends 1000 us,
+ *            then closes the relay (RK4 high); every stop (X, SW1, heartbeat, phone disconnect,
+ *            60 deg, spin guard, IMU) opens it. Also a second yaw guard (the heading 270 deg
+ *            from its target, counted without the +/-180 wrap -> off: a backwards yaw on the
+ *            floor never reaches 250 deg/s) and a yaw ATFAIL 2 that says to check the props.
+ *            Fine tuner, yaw PID and everything else as v3.5. Host tests pass (49 in
+ *            tune_test.c, including the relay through a fine-tune and backwards props). Not yet
+ *            built in MPLAB.
  *  Runs on : a PC (gcc), not the PIC32. Start it with host_tests/run_tests.sh
  * ---------------------------------------------------------------------------------------------
  *  FUNCTIONS IN THIS FILE (each has a title block above it): gauss(), initSPI(),
- *    imu_who_am_i(), initIMU(), imu_calibrate(), imu_reset_angles(), thrust_cmd(), coulomb(),
- *    imu_update(), sim_reset(), base_rig()
+ *    imu_who_am_i(), initIMU(), imu_calibrate(), imu_reset_angles(), thrust_cmd(),
+ *    ground_axis(), coulomb(), imu_update(), sim_reset(), base_rig()
  *  TYPES IN THIS FILE: enum, Rig
  * ============================================================================================ */
 
@@ -37,7 +38,11 @@
      DOWEL_ROLL / DOWEL_PITCH  one axis free: pendulum (pivot h above the center of mass), heavy
                                side, zip-tie friction, stops at +/-30 deg
      GROUND                    yaw free, sitting flat: floor friction mu x (m g - total thrust) x r
-                               (static 25 % higher), so it gets easier as the thrust nears liftoff
+                               (static 25 % higher), so it gets easier as the thrust nears liftoff.
+                               v3.7: it can also TIP: the legs can only hold a roll / pitch torque up
+                               to (m g - total thrust) x L_LEG; more than that lifts one side and it
+                               rotates about the other legs (the weight's push shrinks to nothing at
+                               liftoff, so near liftoff any lean or uneven motor tips it)
      FREE                      hovering: roll, pitch, yaw all free, no friction, a little air damping
    IMU: angles with 0.03 deg noise, rates through the chip's 49 Hz filter plus gyro noise. */
 #include <math.h>
@@ -139,6 +144,23 @@ static double thrust_cmd(int n){
     return R.st[n]*8.0*x*x;
 }
 
+#define L_LEG 0.11     /* m: center to the line through two legs (landing-leg footprint) */
+// ---------------------------------------------------------------------------------------------
+// static void ground_axis(double *th, double *w, double tq, double N, double dt)
+//   (no description)
+// ---------------------------------------------------------------------------------------------
+/* v3.7: one ground axis (roll or pitch). Flat until the torque beats what the legs can hold,
+   then it rotates about the other pair of legs; back on all four when it comes down to 0. */
+static void ground_axis(double *th, double *w, double tq, double N, double dt){
+    double hold=N*L_LEG, I=R.I_cm+R.mass*L_LEG*L_LEG;     /* turning about a leg line */
+    if (*th==0 && *w==0 && fabs(tq)<=hold) return;      /* sitting flat */
+    tq+=(*th>0 || (*th==0 && tq>0)) ? -hold : hold;      /* the legs still down push it back */
+    *w+=(tq-0.002*(*w))/I*dt;
+    if ((*th>0 && *th+(*w)*dt<=0) || (*th<0 && *th+(*w)*dt>=0)){ *th=0; *w=0; return; }   /* lands flat */
+    *th+=(*w)*dt;
+    if (fabs(*th)>60/57.29578){ *th=(*th>0 ? 60 : -60)/57.29578; *w=0; }                 /* on its arm */
+}
+
 // ---------------------------------------------------------------------------------------------
 // static double coulomb(double tq, double w, double F, double Fs, int *stuck)
 //   Dowel / floor friction: sticks while the push is under the static limit, else slides with
@@ -187,9 +209,11 @@ void imu_update(void){
             else { *w+=tq/I*dt; *th+=(*w)*dt; }
             if (fabs(*th)>30/R2D){ *th=(*th>0 ? 30 : -30)/R2D; if ((*th)*(*w)>0) *w=0; }
         }
-        else if (rig_mode==GROUND){                                     /* flat on the floor, yaw free */
+        else if (rig_mode==GROUND){                                     /* on the floor, yaw free; can tip (v3.7) */
             double N=R.mass*g-total, F, tq;
             if (N<0) N=0;
+            ground_axis(&th_r, &w_r, tr+total*R.lean, N, dt);
+            ground_axis(&th_p, &w_p, tp, N, dt);
             F=R.mu*N*R.r_c;
             tq=ty-R.yaw_air*w_y;
             tq=coulomb(tq, w_y, F, 1.25*F, &stuck);
