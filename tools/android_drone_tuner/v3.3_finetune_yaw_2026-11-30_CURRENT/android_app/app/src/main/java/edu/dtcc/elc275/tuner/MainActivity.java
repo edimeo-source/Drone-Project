@@ -22,7 +22,7 @@
 //  Every method below has a '// ---- name()' title line with what it does.
 
 // =============================================================================
-//  ELC275 Drone Tuner (Android)          Ethan DiMeo          app 3.3 / firmware 3.5
+//  ELC275 Drone Tuner (Android)          Ethan DiMeo          app 3.3.1 / firmware 3.5 and 3.6
 //
 //  v3.3 (Nov 30), for firmware 3.5:
 //    - YAW: a 4th axis button (A,4: yaw only, on the floor, throttle just under liftoff), yaw gains
@@ -35,6 +35,7 @@
 //    - Target smoothing (SF) and the dowel pull (KG, learned by the fine tuner, dowel only).
 //    - A Both run with yaw on also sends the heading (RY lines): drawn as a third line, and the
 //      four motors include YC (FL = T+PC+RC-YC, FR = T+PC-RC+YC, RL = T-PC+RC+YC, RR = T-PC-RC-YC).
+//  3.3.1 (Nov 30, pm): the safety line fits firmware 3.6 too (the motor-power relay is back there).
 //
 //  v3.2 (Nov 29), for firmware 3.3:
 //    - "Auto-tune" card: with the drone on the dowel the selected axis tunes itself (AT). Rule
@@ -238,7 +239,7 @@ public class MainActivity extends Activity implements View.OnClickListener, Hand
         col.setBackgroundColor(BG);
 
         // title + connection
-        TextView title = text("ELC275 Drone Tuner 3.3", 22, TEXT);
+        TextView title = text("ELC275 Drone Tuner 3.3.1", 22, TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         connectBtn = button("Connect", INPUT, "connect");
         col.addView(row(weight(title, 1), connectBtn));
@@ -255,7 +256,8 @@ public class MainActivity extends Activity implements View.OnClickListener, Hand
         killBtn.getLayoutParams().height = dp(84);
         armBtn.getLayoutParams().height = dp(84);
         col.addView(big);
-        col.addView(text("No relay (firmware 3.3+): KILL stops the motors, but only unplugging the battery cuts their power.",
+        col.addView(text("KILL stops the motors. Firmware 3.6: the relay opens too (motor power cut). "
+                + "Firmware 3.3 - 3.5 (no relay): only unplugging the battery cuts their power.",
                 13, ORANGE));
 
         // live state

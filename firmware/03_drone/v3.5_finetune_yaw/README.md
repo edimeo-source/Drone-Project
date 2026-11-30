@@ -1,10 +1,10 @@
-# Drone.X v3.5 - FINE TUNER (FT: step trials polish the gains) and a YAW PID (A,4 on the floor, A,3 = all three), smoothed targets, dowel pull  (CURRENT)
+# Drone.X v3.5 - FINE TUNER (FT: step trials polish the gains) and a YAW PID (A,4 on the floor, A,3 = all three), smoothed targets, dowel pull
 
 | | |
 |---|---|
 | **Version** | v3.5 |
 | **Date** | 2026-11-30 |
-| **Status** | CURRENT. FT runs step trials on the dowel (up, back, down, back), changes one gain at a time and keeps it only if two trials agree it is better, until overshoot <= 2 %, settled inside +/-2 % by 1.5 s and steady error <= 1 %. It also learns the lean offset and the dowel's gravity pull (KG, dowel only) and reports the dowel friction (FTWARN when it is high). Yaw PID with its own auto-tune and fine-tune on the floor; smoothed targets (SF); calm start; spin guard. Host tests pass (all earlier checks + 44 in tune_test.c on a new dowel / floor / free-flight simulator; phone app 3.3 and PC tuner v10 tested against its output). Not yet built in MPLAB. |
+| **Status** | Replaced the same day by v3.6 (the relay was fixed and put back; nothing else changed). FT runs step trials on the dowel (up, back, down, back), changes one gain at a time and keeps it only if two trials agree it is better, until overshoot <= 2 %, settled inside +/-2 % by 1.5 s and steady error <= 1 %. It also learns the lean offset and the dowel's gravity pull (KG, dowel only) and reports the dowel friction (FTWARN when it is high). Yaw PID with its own auto-tune and fine-tune on the floor; smoothed targets (SF); calm start; spin guard. Host tests pass (all earlier checks + 44 in tune_test.c on a new dowel / floor / free-flight simulator; phone app 3.3 and PC tuner v10 tested against its output). Not yet built in MPLAB. |
 | **Board** | PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK, 60 MHz PBCLK) |
 
 ## J12 pinout for this version

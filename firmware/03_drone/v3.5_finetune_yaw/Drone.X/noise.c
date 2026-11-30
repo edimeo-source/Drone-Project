@@ -3,10 +3,11 @@
  *  File    : firmware/03_drone/v3.5_finetune_yaw/Drone.X/noise.c
  *  What    : 60 s IMU noise test (RMS noise, jitter, drift) with PASS/FAIL.
  *  Version : v3.5   |   Date: 2026-11-30
- *  Status  : CURRENT. FT runs step trials on the dowel (up, back, down, back), changes one gain
- *            at a time and keeps it only if two trials agree it is better, until overshoot <= 2
- *            %, settled inside +/-2 % by 1.5 s and steady error <= 1 %. It also learns the lean
- *            offset and the dowel's gravity pull (KG, dowel only) and reports the dowel
+ *  Status  : Replaced the same day by v3.6 (the relay was fixed and put back; nothing else
+ *            changed). FT runs step trials on the dowel (up, back, down, back), changes one
+ *            gain at a time and keeps it only if two trials agree it is better, until overshoot
+ *            <= 2 %, settled inside +/-2 % by 1.5 s and steady error <= 1 %. It also learns the
+ *            lean offset and the dowel's gravity pull (KG, dowel only) and reports the dowel
  *            friction (FTWARN when it is high). Yaw PID with its own auto-tune and fine-tune on
  *            the floor; smoothed targets (SF); calm start; spin guard. Host tests pass (all
  *            earlier checks + 44 in tune_test.c on a new dowel / floor / free-flight simulator;

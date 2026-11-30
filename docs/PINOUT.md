@@ -7,9 +7,9 @@ All connections are on the **J12 header of the PIC32MZ EF Starter Kit**. Pin fun
 
 This page is generated from the same tables that are printed at the top of every source file.
 
-## Current wiring (v3.5, the same as v3.3 / v3.4: no relay, PIC on USB, Bluefruit VIN on pin 17)
+## Current wiring (v3.6: the relay back on pin 33, PIC on USB, Bluefruit VIN on pin 17)
 
-The 7805 failed on Nov 28 and the relay came out: the battery feeds the ESCs directly (PDB), the kit runs on the laptop's USB, and every stop sets the ESCs to 1000 us. The seesaw (Seesaw.X v2.0) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only.
+The 7805 failed on Nov 28 and the relay came out (v3.3 - v3.5: battery straight to the ESCs). On Nov 30 the relay was fixed and v3.6 uses it again: battery + -> relay COM -> NO -> PDB, CH1 on pin 33, ground on pin 34. The kit still runs on the laptop's USB. The seesaw (Seesaw.X v2.0) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only.
 
 | J12 pin | PIC32 pin | Connected to |
 |---|---|---|
@@ -31,8 +31,8 @@ The 7805 failed on Nov 28 and the relay came out: the battery feeds the ESCs dir
 | 23 | RD1 = SCK1 | SPI1 clock: IMU SCL + Bluefruit SCK |
 | 25 | GND | ESC 3 signal ground |
 | 30 | GND | ESC 4 signal ground |
-| 33 | RK4 | Relay CH1 up to v3.2 (still driven LOW, nothing wired since v3.3) |
-| 34 | GND | Power/relay board GND up to v3.2 |
+| 33 | RK4 | **Relay CH1** (HIGH = motor power on): up to v3.2 and again from v3.6 (nothing wired in v3.3 - v3.5) |
+| 34 | GND | Relay ground (up to v3.2 and from v3.6) |
 | 37 | RD10 -> SDO1 (`RPD10R=5`) | SPI1 MOSI: IMU SDA + Bluefruit MOSI |
 | 40 | RJ3 (digital only) | Bluefruit CS (from v3.2; pin 13 up to v3.1) |
 
@@ -577,7 +577,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Drone.X v3.5 - FINE TUNER (FT: step trials polish the gains) and a YAW PID (A,4 on the floor, A,3 = all three), smoothed targets, dowel pull  (CURRENT)  (2026-11-30)
+### Drone.X v3.5 - FINE TUNER (FT: step trials polish the gains) and a YAW PID (A,4 on the floor, A,3 = all three), smoothed targets, dowel pull  (2026-11-30)
 
 [`firmware/03_drone/v3.5_finetune_yaw`](../firmware/03_drone/v3.5_finetune_yaw)
 
@@ -597,6 +597,31 @@ Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
 Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
                    (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
 PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+### Drone.X v3.6 - v3.5 with the MOTOR-POWER RELAY back (rig.h NO_RELAY 0: pin 33, ARM closes it, every stop opens it)  (CURRENT)  (2026-11-30)
+
+[`firmware/03_drone/v3.6_relay_back`](../firmware/03_drone/v3.6_relay_back)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU mount (v3.4): flat, chip side up, X arrow -> RED (right) arms, Y arrow -> front (rig.h IMU_X_POINTS 'R')
+ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
+Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+Motor-power relay . CH1 = J12 pin 33 (RK4), HIGH = motor power ON, LOW/reset = power cut (back in v3.6)
+                   relay ground J12 pin 34; battery + -> relay COM -> NO -> plate + pad (ESCs); rig.h NO_RELAY 0
+PIC power ........ the laptop's USB (Bluefruit VIN stays on pin 17)
 PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
   pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13

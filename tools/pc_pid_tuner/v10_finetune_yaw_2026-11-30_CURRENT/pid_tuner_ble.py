@@ -3,7 +3,7 @@
 #  File    : tools/pc_pid_tuner/v10_finetune_yaw_2026-11-30_CURRENT/pid_tuner_ble.py
 #  What    : PC PID tuner v10 (USB or Bluetooth, v3.5: fine-tune box, yaw axis and gains)  -  live graphs, gain tuning and recorded step tests
 #  Date    : 2026-11-30
-#  Pairs with firmware: Drone.X v3.5 (current)
+#  Pairs with firmware: Drone.X v3.5 and v3.6 (current)
 #  Run     : double-click the .bat file next to this one (Windows), or  python pid_tuner_ble.py
 #  CLASSES: SeesawSim, DemoBackend, SerialBackend, BleBackend, Ring, Run, GainControl,
 #    PlotStack, MainWindow
@@ -26,6 +26,7 @@
 #    - YAW: "Yaw only (A,4)" in the axis list (on the floor, throttle just under liftoff), yaw gains
 #      (KY, PIC answers AY), yaw target (SY, + = nose left), yaw offset (FY). AT works on yaw too.
 #    - FF has 3 offsets (roll, pitch, yaw). Target smoothing (SF). Dowel pull (KG) shown.
+#  v10, Nov 30 (pm): the ARM / DISARMED messages fit firmware 3.6 too (the relay is back there).
 #
 #  v9 (Nov 29), for firmware 3.3:
 #    - "Auto-tune" box: AT (rule soft / normal / firm), relay sizes (ATS), a timer while it runs,
@@ -2978,9 +2979,10 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         answer = QtWidgets.QMessageBox.warning(
             self, "Arm ESC power",
-            "ARM allows the motors to start (firmware 3.3 has no relay: the battery powers the ESCs whenever "
-            "it is plugged in). Confirm the drone is restrained (dowel or tether), people and hands are clear "
-            "of the props, and you can reach the battery plug.",
+            "ARM allows the motors to start (firmware 3.6 also closes the motor-power relay; 3.3 - 3.5 have no "
+            "relay, so there the battery powers the ESCs whenever it is plugged in). Confirm the drone is "
+            "restrained (dowel or tether), people and hands are clear of the props, and you can reach KILL "
+            "and the battery plug.",
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
             QtWidgets.QMessageBox.No)
         if answer != QtWidgets.QMessageBox.Yes:
@@ -3261,7 +3263,7 @@ class MainWindow(QtWidgets.QMainWindow):
             elif kind == "disarmed":
                 self.log(data)
                 reason = data.split(",", 1)[1] if "," in data else ""
-                self.statusBar().showMessage(f"DISARMED - {reason}. Motors off (no relay: the battery is still live); ARM again to continue.", 10000)
+                self.statusBar().showMessage(f"DISARMED - {reason}. Motors off (firmware 3.6: relay open; 3.3 - 3.5: no relay, the battery is still live); ARM again to continue.", 10000)
             elif kind == "log":
                 self.log(data)
 
