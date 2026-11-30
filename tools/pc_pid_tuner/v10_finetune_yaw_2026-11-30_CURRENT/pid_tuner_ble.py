@@ -3,7 +3,7 @@
 #  File    : tools/pc_pid_tuner/v10_finetune_yaw_2026-11-30_CURRENT/pid_tuner_ble.py
 #  What    : PC PID tuner v10 (USB or Bluetooth, v3.5: fine-tune box, yaw axis and gains)  -  live graphs, gain tuning and recorded step tests
 #  Date    : 2026-11-30
-#  Pairs with firmware: Drone.X v3.5 - v3.7 (current)
+#  Pairs with firmware: Drone.X v3.5 - v3.8 (current)
 #  Run     : double-click the .bat file next to this one (Windows), or  python pid_tuner_ble.py
 #  CLASSES: SeesawSim, DemoBackend, SerialBackend, BleBackend, Ring, Run, GainControl,
 #    PlotStack, MainWindow

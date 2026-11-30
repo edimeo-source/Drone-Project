@@ -1,6 +1,6 @@
 # Drone Tuner app v3.2  (2026-11-29)
 
-Replaced by [v3.3](../v3.3_finetune_yaw_2026-11-30_CURRENT) for firmware 3.5 (fine tuner, yaw). 3.2 still works with 3.5 for roll and pitch.
+Replaced by [v3.3](../v3.3_finetune_yaw_2026-11-30) for firmware 3.5 (fine tuner, yaw). 3.2 still works with 3.5 for roll and pitch.
 
 For **Drone.X v3.3 and v3.4** (auto-tune, lean offsets, no relay; v3.4 only fixes the IMU's turned axes inside the firmware,
 so the app needs no change). Everything in [3.1](../v3.1_motor_adjust_2026-11-25), plus:

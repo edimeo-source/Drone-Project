@@ -18,4 +18,4 @@ Power/relay notes (Nov 19):
 - The battery now plugs in with separate bullet leads (no XT60, Nov 24).
 - **Nov 28-29:** the 7805 failed (open, no short) and the relay came out. Since v3.3 the battery feeds the ESCs directly, the kit runs on the laptop's USB, and the Bluefruit takes 3.3 V from J12 pin 17.
 - **Nov 29:** with v3.3 flashed, the app showed pitch and roll swapped: the IMU bracket holds the board with its X arrow to the red (right) side. v3.4 fixes it in software (`rig.h` `IMU_X_POINTS 'R'`).
-- **Nov 30:** v3.4 held level on the dowel but bounced around a 15 deg target. v3.5 adds the fine tuner and the yaw PID (same wiring). The relay was fixed the same day: v3.6 uses it again. Then the yaw tune on the floor tipped it over: v3.7 holds it level while it turns.
+- **Nov 30:** v3.4 held level on the dowel but bounced around a 15 deg target. v3.5 adds the fine tuner and the yaw PID (same wiring). The relay was fixed the same day: v3.6 uses it again. Then the yaw tune on the floor tipped it over: v3.7 holds it level while it turns. v3.8 gets it ready for the first tethered flights.
