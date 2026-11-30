@@ -17,3 +17,4 @@ Power/relay notes (Nov 19):
 - Hover is about $4\times 4.4\ \text{A}=17.6\ \text{A}$. Fly on a 30 A (or larger) relay module. The 10 A one is for low-throttle bench tests only.
 - The battery now plugs in with separate bullet leads (no XT60, Nov 24).
 - **Nov 28-29:** the 7805 failed (open, no short) and the relay came out. Since v3.3 the battery feeds the ESCs directly, the kit runs on the laptop's USB, and the Bluefruit takes 3.3 V from J12 pin 17.
+- **Nov 29:** with v3.3 flashed, the app showed pitch and roll swapped: the IMU bracket holds the board with its X arrow to the red (right) side. v3.4 fixes it in software (`rig.h` `IMU_X_POINTS 'R'`).

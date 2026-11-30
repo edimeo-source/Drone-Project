@@ -1,6 +1,7 @@
 # Drone Tuner app v3.2  (2026-11-29)  - CURRENT
 
-For **Drone.X v3.3** (auto-tune, lean offsets, no relay). Everything in [3.1](../v3.1_motor_adjust_2026-11-25), plus:
+For **Drone.X v3.3 and v3.4** (auto-tune, lean offsets, no relay; v3.4 only fixes the IMU's turned axes inside the firmware,
+so the app needs no change). Everything in [3.1](../v3.1_motor_adjust_2026-11-25), plus:
 
 - **Auto-tune** card: pick Soft / Normal / Firm, the relay sizes d1 / d2, then **Run auto-tune (AT)** with Roll or Pitch selected,
   ARMed, on the dowel. While it runs the card shows a timer and the stage it should be in (the drone sends nothing while the
@@ -17,8 +18,9 @@ For **Drone.X v3.3** (auto-tune, lean offsets, no relay). Everything in [3.1](..
 | `android_app/` | Source: `MainActivity.java` (the whole app), `AndroidManifest.xml`, icons, Gradle files. |
 | `test/` | PC test (JVM): run parser, 4-motor mixer, motor adjust and the auto-tune replies, against REAL firmware 3.3 output. |
 
-Status: built and signature-checked, tested on the PC against the firmware's own output (15 checks). Not yet run on a phone.
-Guide: [`HOW_TO_RUN.md`](../../../firmware/03_drone/v3.3_autotune_no_relay/HOW_TO_RUN.md).
+Status: built and signature-checked, tested on the PC against the firmware's own output (15 checks). Runs on the phone
+with v3.3 (Nov 29: connects and shows live data).
+Guide: [`HOW_TO_RUN.md`](../../../firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md).
 
 Test: run `sh host_tests/run_tests.sh` in [`firmware/03_drone/v3.3_autotune_no_relay`](../../../firmware/03_drone/v3.3_autotune_no_relay) first, then
 `ANDROID_JAR=<SDK>/platforms/android-33/android.jar sh test/run_test.sh` here.

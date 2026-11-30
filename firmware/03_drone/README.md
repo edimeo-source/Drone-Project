@@ -1,4 +1,4 @@
-# Drone firmware: Drone.X v0.1 to v3.3
+# Drone firmware: Drone.X v0.1 to v3.4
 
 Each folder is a complete MPLAB X project (`Drone.X`). v0.2 is source only.
 v1.1 and later also have **host tests**: they run the firmware logic on a PC with gcc (`sh host_tests/run_tests.sh`).
@@ -19,7 +19,10 @@ v1.1 and later also have **host tests**: they run the firmware logic on a PC wit
 
 **v3.3** adds the **auto-tune** (on the dowel the drone finds its own roll or pitch gains and its lean offset) and drops the relay.
 
-See [`v3.3_autotune_no_relay/HOW_TO_RUN.md`](v3.3_autotune_no_relay/HOW_TO_RUN.md).
+**v3.4** handles the IMU sitting turned on its bracket (X arrow to the red side): `rig.h` `IMU_X_POINTS` says which way it points, and
+`imu.c` turns the chip's axes into the drone's, so pitch and roll follow the drone again (v3.3 had them swapped).
+
+See [`v3.4_imu_x_right/HOW_TO_RUN.md`](v3.4_imu_x_right/HOW_TO_RUN.md).
 
 | Version | Date | What changed | Status |
 |---|---|---|---|
@@ -37,4 +40,5 @@ See [`v3.3_autotune_no_relay/HOW_TO_RUN.md`](v3.3_autotune_no_relay/HOW_TO_RUN.m
 | [`v3.0_two_pid_roll_pitch`](v3.0_two_pid_roll_pitch) | 2026-11-25 | Professor's notes: roll PID + pitch PID, each ESC its own pulse ($T\pm PC\pm RC$), one axis at a time (`A,1` / `A,2` / `A,3`), one throttle, soft start, per-motor trims, 60 deg cutoff. | Builds in MPLAB X with XC32 (built on the laptop Nov 25). The drone spinning counterclockwise on the tether led to v3.1. Host tests pass (78 checks, including a simulated flight with the real 4 ms loop). |
 | [`v3.1_motor_adjust_buttons`](v3.1_motor_adjust_buttons) | 2026-11-25 | v3.0 + live + / - per motor (`O,fl,fr,rl,rr`, the app's motor adjust and turn CW / CCW buttons) for a yaw spin on the tether. | Built in MPLAB on the laptop (Nov 25). v3.0 plus the O command. Host tests pass (87 checks). Replaced by v3.2 (same code, Bluefruit CS on pin 40). |
 | [`v3.2_ble_cs_pin40`](v3.2_ble_cs_pin40) | 2026-11-26 | v3.1 with the Bluefruit CS moved from J12 pin 13 (RJ13) to pin 40 (RJ3). | v3.1 with the Bluefruit CS moved from pin 13 (RJ13) to pin 40 (RJ3); nothing else changed. Host tests pass (87 checks; the Bluetooth simulation checks CS on RJ3 for every byte). Flown on the dowel Nov 27-28. Replaced by v3.3 (auto-tune, no relay). |
-| [`v3.3_autotune_no_relay`](v3.3_autotune_no_relay) | 2026-11-29 | **Auto-tune** (`AT`: two relay tests on the dowel -> Kp, Ki, Kd for 3 rules + the lean offset), lean offsets (`F`), **no relay** (battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17). **Current.** | CURRENT. On the dowel the drone finds its own roll or pitch gains (AT: a rate relay test, then an angle relay test, Astrom-Hagglund) and the lean offset that holds it level. No relay: the 7805 failed, the battery feeds the ESCs directly and the PIC runs on USB. Host tests pass (98 checks, including the auto-tune on a simulated dowel rig over 17 variations). Not yet built in MPLAB. |
+| [`v3.3_autotune_no_relay`](v3.3_autotune_no_relay) | 2026-11-29 | **Auto-tune** (`AT`: two relay tests on the dowel -> Kp, Ki, Kd for 3 rules + the lean offset), lean offsets (`F`), **no relay** (battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17). | On the dowel the drone finds its own roll or pitch gains (AT: a rate relay test, then an angle relay test, Astrom-Hagglund) and the lean offset that holds it level. No relay: the 7805 failed, the battery feeds the ESCs directly and the PIC runs on USB. Host tests pass (98 checks, including the auto-tune on a simulated dowel rig over 17 variations). Built and flashed on the laptop Nov 29: the phone link works (after a USB power cycle), but pitch and roll came out swapped because the IMU bracket turns the board 90 deg. Replaced by v3.4. |
+| [`v3.4_imu_x_right`](v3.4_imu_x_right) | 2026-11-29 | The IMU sits turned 90 deg on its bracket (X arrow to the red / right side). `rig.h` `IMU_X_POINTS 'R'` and `imu.c` turn the chip's X / Y into front / left, so pitch = nose up/down and roll = white/red side again (v3.3 had them swapped). **Current.** | CURRENT. The bracket holds the IMU with its X arrow to the red (right) side; v3.3 assumed X = front, so it read the nose going up/down as roll and the sides as pitch, and each PID drove the wrong pair of motors. rig.h IMU_X_POINTS 'R' + imu.c turn the chip's X and Y into the drone's front and left first. Nothing else changed (same commands, phone app 3.2, PC tuner v9). Host tests pass (132 checks, including a hand-tilted drone with the IMU turned all 4 ways). Not yet built in MPLAB. |

@@ -10,6 +10,7 @@ An F450 quad frame flown by a **PIC32MZ2048EFM144 EF Starter Kit**. It uses:
 - a **motor-power relay** in v1.0 - v3.2 that cut power on a STOP, a failed check or a lost heartbeat (removed in v3.3 after the 7805 failed: the battery feeds the ESCs directly, the PIC runs on USB, and every stop sets the ESCs to 1000 us);
 - a **PID tuner** (PC app and Android app) that records step tests and graphs them;
 - since v3.3, an **auto-tune**: on the dowel the drone finds its own roll or pitch gains and the lean offset that holds it level;
+- since v3.4, the IMU may sit **turned on its bracket**: `rig.h` `IMU_X_POINTS` tells the firmware where the board's X arrow points (now: the red / right side), so pitch and roll always follow the drone;
 - a **backup seesaw rig** (seesaw v2 print + Seesaw.X v2.0 + its own PC tuner and phone app) for the demo.
 
 The first stage follows the professor's plan: a tethered drone, two PWM groups (front pair and back pair), and a **pitch-only PID**.
@@ -32,15 +33,15 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 
 | What | Where |
 |---|---|
-| Drone firmware (MPLAB X project) | [`firmware/03_drone/v3.3_autotune_no_relay/Drone.X`](firmware/03_drone/v3.3_autotune_no_relay/Drone.X) |
-| How to run v3.3: no-relay wiring, **auto-tune** on the dowel, lean offsets (then the v3.2 guide: roll, pitch, both, motor adjust) | [`firmware/03_drone/v3.3_autotune_no_relay/HOW_TO_RUN.md`](firmware/03_drone/v3.3_autotune_no_relay/HOW_TO_RUN.md) |
+| Drone firmware (MPLAB X project) | [`firmware/03_drone/v3.4_imu_x_right/Drone.X`](firmware/03_drone/v3.4_imu_x_right/Drone.X) |
+| How to run v3.4: the IMU fix (pitch and roll follow the drone) and its props-off check, then v3.3's no-relay wiring, **auto-tune** on the dowel, lean offsets (then the v3.2 guide: roll, pitch, both, motor adjust) | [`firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md`](firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md) |
 | PC PID tuner (USB or Bluetooth) | [`tools/pc_pid_tuner/v9_autotune_2026-11-29_CURRENT`](tools/pc_pid_tuner/v9_autotune_2026-11-29_CURRENT) |
 | Android app (install the APK) | [`tools/android_drone_tuner/v3.2_autotune_2026-11-29_CURRENT`](tools/android_drone_tuner/v3.2_autotune_2026-11-29_CURRENT) |
 | **Backup rig: the seesaw** - firmware + guide | [`firmware/02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) ([`HOW_TO_RUN.md`](firmware/02_seesaw/04_seesaw_v2/HOW_TO_RUN.md)) |
 | Seesaw PC tuner (replaces PuTTY) / seesaw phone app | [`tools/pc_seesaw_tuner/v1_2026-11-29_CURRENT`](tools/pc_seesaw_tuner/v1_2026-11-29_CURRENT) / [`tools/android_seesaw_tuner/v1.0_2026-11-29_CURRENT`](tools/android_seesaw_tuner/v1.0_2026-11-29_CURRENT) |
 | Seesaw v2 to print | [`cad/08_seesaw_v2_CURRENT`](cad/08_seesaw_v2_CURRENT) |
 | Electronics tray to print | [`cad/07_box_v5_honeycomb_tray_CURRENT`](cad/07_box_v5_honeycomb_tray_CURRENT) (+ collar v3.1 from [`cad/04_box_v3_tray_and_collar`](cad/04_box_v3_tray_and_collar)) |
-| Sensor deck to print | [`cad/sensor_deck/v3_1_CURRENT`](cad/sensor_deck/v3_1_CURRENT) |
+| Sensor deck to print | [`cad/sensor_deck/v3_1_CURRENT`](cad/sensor_deck/v3_1_CURRENT) (puts the IMU's X arrow to the front: set `rig.h` `IMU_X_POINTS 'F'` if you switch to it) |
 | Replacement landing leg (legs are off since Nov 25) | [`cad/landing_leg/v1_CURRENT`](cad/landing_leg/v1_CURRENT) |
 | Full J12 pinout, every version | [`docs/PINOUT.md`](docs/PINOUT.md) |
 | Wiring diagrams | [`docs/wiring`](docs/wiring) |
@@ -61,10 +62,11 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 | Read IMU angles | [`01_bench_tests/03_imu_roll_pitch_yaw_spi`](firmware/01_bench_tests/03_imu_roll_pitch_yaw_spi) |
 | Click the relay from the phone (START/STOP) | [`01_bench_tests/09_bluefruit_relay_test`](firmware/01_bench_tests/09_bluefruit_relay_test) |
 | **Run the seesaw demo** (any angle -25..25, step tests, sequences) | [`02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) |
-| **Auto-tune the drone on the dowel** (it finds its own gains + lean offset) | [`03_drone/v3.3_autotune_no_relay/HOW_TO_RUN.md`](firmware/03_drone/v3.3_autotune_no_relay/HOW_TO_RUN.md) |
+| **Auto-tune the drone on the dowel** (it finds its own gains + lean offset) | [`03_drone/v3.4_imu_x_right/HOW_TO_RUN.md`](firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md) |
+| **Pitch and roll look swapped / the IMU sits turned** (one letter in `rig.h`) | [`03_drone/v3.4_imu_x_right/HOW_TO_RUN.md`](firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md) |
 | Find the liftoff pulse | [`01_bench_tests/12_liftoff_throttle_test`](firmware/01_bench_tests/12_liftoff_throttle_test) |
 | Match the 4 motors (trims) | [`01_bench_tests/11_motor_calibration_test`](firmware/01_bench_tests/11_motor_calibration_test) |
-| Fly / tune the drone | [`03_drone/v3.3_autotune_no_relay`](firmware/03_drone/v3.3_autotune_no_relay) |
+| Fly / tune the drone | [`03_drone/v3.4_imu_x_right`](firmware/03_drone/v3.4_imu_x_right) |
 | **Stop the drone spinning on the tether** (motor adjust buttons) | [`03_drone/v3.2_ble_cs_pin40/HOW_TO_RUN.md`](firmware/03_drone/v3.2_ble_cs_pin40/HOW_TO_RUN.md) section 5 |
 
 ## Every version, in order
@@ -108,11 +110,12 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 | 2026-11-25 | PC tuner v8 + Android app 3.1 | Motor adjust buttons for the v3.1 O command | [`tools`](tools) |
 | 2026-11-25 | CAD: **tray v5 (current)** | Legs off: bigger honeycomb tray, flat bottom to land on, same collar v3.1 | [`cad/07_box_v5_honeycomb_tray_CURRENT`](cad/07_box_v5_honeycomb_tray_CURRENT) |
 | 2026-11-25 | CAD: replacement landing leg v1 | A stock leg broke on the tether: printed copy on the measured bracket, about 20.8 g | [`cad/landing_leg/v1_CURRENT`](cad/landing_leg/v1_CURRENT) |
-| 2026-11-29 | **Drone.X v3.3 (current)** | Auto-tune (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets F, no relay (the 7805 failed: battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17) | [`firmware/03_drone/v3.3_autotune_no_relay`](firmware/03_drone/v3.3_autotune_no_relay) |
+| 2026-11-29 | Drone.X v3.3 | Auto-tune (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets F, no relay (the 7805 failed: battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17) | [`firmware/03_drone/v3.3_autotune_no_relay`](firmware/03_drone/v3.3_autotune_no_relay) |
 | 2026-11-29 | PC tuner v9 + Android app 3.2 | Auto-tune box / card, lean offsets, connect never overwrites a fresh auto-tune | [`tools`](tools) |
 | 2026-11-29 | CAD: **seesaw v2 (current seesaw)** | Backup rig: 225 mm arms, 608 bearings, ESCs on the arms, IMU seat, cable shafts to the kit, stops at 30 deg, weight pockets | [`cad/08_seesaw_v2_CURRENT`](cad/08_seesaw_v2_CURRENT) |
 | 2026-11-29 | **Seesaw.X v2.0 (current seesaw)** | One PID on 2 ESCs from the v3.3 code: any angle -25..25, step tests, sequences (Q), 40 deg cutoff, stuck-on-a-post stop | [`firmware/02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) |
 | 2026-11-29 | Seesaw Tuner (PC) v1 + Seesaw Tuner app 1.0 | The seesaw's own PC tuner (replaces PuTTY) and phone app | [`tools`](tools) |
+| 2026-11-29 | **Drone.X v3.4 (current)** | The IMU bracket turns the board 90 deg (X arrow to the red side): v3.3 had pitch and roll swapped, so each PID drove the wrong motor pair. rig.h IMU_X_POINTS + imu.c fix it in software | [`firmware/03_drone/v3.4_imu_x_right`](firmware/03_drone/v3.4_imu_x_right) |
 
 ## Repo layout
 
@@ -122,7 +125,7 @@ Drone-Project/
 │   ├── 00_flight_controller_draft/   Nov 4 practice flight controller (I2C IMU, 400 Hz ESC frame)
 │   ├── 01_bench_tests/               one-file test programs: ESCs, motors, IMU, relay, motor ID, calibration, liftoff
 │   ├── 02_seesaw/                    the 2-motor seesaw rig (single file, SewSaw.X, then Seesaw.X v2.0 for the v2 print)
-│   └── 03_drone/                     Drone.X v0.1 -> v3.3 (each a complete MPLAB X project)
+│   └── 03_drone/                     Drone.X v0.1 -> v3.4 (each a complete MPLAB X project)
 ├── tools/
 │   ├── pc_pid_tuner/                 PC tuner GUI, v1 -> v9 (which firmware each pairs with)
 │   ├── android_drone_tuner/          phone app, v2.0 -> v3.2 (APK + source)
@@ -153,12 +156,13 @@ Drone-Project/
 // ---------------------------------------------------------------------------------------------
 ```
 
-## Current J12 pinout (v3.3: no relay, Bluefruit VIN on pin 17)
+## Current J12 pinout (v3.4: the same wiring as v3.3, no relay, Bluefruit VIN on pin 17)
 
 ```text
 IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
   3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
   SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU mount (v3.4): flat, chip side up, X arrow -> RED (right) arms, Y arrow -> front (rig.h IMU_X_POINTS 'R')
 ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
 ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
 ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
@@ -191,9 +195,9 @@ The Nov 4 draft used Timer2 at 1:8 instead. Its frame was $T=\frac{18750\cdot 8}
 
 $$T_{\text{loop}}=\frac{(PR4+1)\cdot 64}{60\ \text{MHz}}=\frac{3750\cdot 64}{60\times10^{6}}=4\ \text{ms}\quad(250\ \text{Hz})$$
 
-**Angle from the accelerometer** (gravity only; signs: pitch $+$ = nose up, roll $+$ = left side up):
+**Angle from the accelerometer** (gravity only; signs: pitch $+$ = nose up, roll $+$ = left side up; front = the end away from the battery). Up to v3.3 the code assumed the IMU's X arrow points to the front, so $a_{front}=a_x$ and $a_{left}=a_y$. Since v3.4 the chip's readings are first turned into drone axes by `rig.h` `IMU_X_POINTS`; on the drone now the X arrow points to the red (right) side, so $a_{front}=a_y$, $a_{left}=-a_x$ (the gyro the same way):
 
-$$\theta_{\text{roll,acc}}=\operatorname{atan2}(a_y,\,a_z),\qquad \theta_{\text{pitch,acc}}=\operatorname{atan2}\!\left(a_x,\ \sqrt{a_y^{2}+a_z^{2}}\right)$$
+$$\theta_{\text{roll,acc}}=\operatorname{atan2}(a_{left},\,a_z),\qquad \theta_{\text{pitch,acc}}=\operatorname{atan2}\!\left(a_{front},\ \sqrt{a_{left}^{2}+a_z^{2}}\right),\qquad \dot\theta_{\text{roll}}=\omega_{front},\qquad \dot\theta_{\text{pitch}}=-\omega_{left}$$
 
 **Complementary filter** (98% gyro, 2% gravity; $\Delta t=0.004\ \text{s}$):
 

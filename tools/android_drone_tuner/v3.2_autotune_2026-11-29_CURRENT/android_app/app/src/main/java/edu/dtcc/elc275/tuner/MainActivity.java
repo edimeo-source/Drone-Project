@@ -1,11 +1,11 @@
 // =============================================================================================
 //  ELC275 DRONE PROJECT  -  Ethan DiMeo
 //  File    : tools/android_drone_tuner/v3.2_autotune_2026-11-29_CURRENT/android_app/app/src/main/java/edu/dtcc/elc275/tuner/MainActivity.java
-//  What    : Android Drone Tuner app 3.2 (the whole app is this one file), for Drone.X v3.3 (auto-tune card,
-//            lean offsets, no relay)
+//  What    : Android Drone Tuner app 3.2 (the whole app is this one file), for Drone.X v3.3 and v3.4
+//            (auto-tune card, lean offsets, no relay)
 //  Date    : 2026-11-29
 //  Status  : APK built and signature-checked; parser, mixer and auto-tune replies tested on a PC against the
-//            firmware's own output; not yet run on a phone with the drone.
+//            firmware's own output; connects to the drone and shows live data on the phone (v3.3, Nov 29).
 //  METHODS: onCreate(), onDestroy(), onClick(), clampAdj(), yawStep(), offsetCommand(),
 //    motorCell(), showAdj(), sendAdj(), handleMessage(), armClicked(), kill(), sendGains(),
 //    sendBase(), sendHold(), showAtRule(), atClicked(), showAtProgress(), atStage(), atUse(),

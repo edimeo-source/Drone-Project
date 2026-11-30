@@ -7,7 +7,7 @@ All connections are on the **J12 header of the PIC32MZ EF Starter Kit**. Pin fun
 
 This page is generated from the same tables that are printed at the top of every source file.
 
-## Current wiring (v3.3: no relay, PIC on USB, Bluefruit VIN on pin 17)
+## Current wiring (v3.4, the same as v3.3: no relay, PIC on USB, Bluefruit VIN on pin 17)
 
 The 7805 failed on Nov 28 and the relay came out: the battery feeds the ESCs directly (PDB), the kit runs on the laptop's USB, and every stop sets the ESCs to 1000 us. The seesaw (Seesaw.X v2.0) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only.
 
@@ -528,7 +528,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Drone.X v3.3 - AUTO-TUNE (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets, no relay  (CURRENT)  (2026-11-29)
+### Drone.X v3.3 - AUTO-TUNE (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets, no relay  (2026-11-29)
 
 [`firmware/03_drone/v3.3_autotune_no_relay`](../firmware/03_drone/v3.3_autotune_no_relay)
 
@@ -536,6 +536,31 @@ Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
   3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
   SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
+Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
+                   (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
+PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+### Drone.X v3.4 - v3.3 with the IMU turned 90 deg on its bracket (X arrow to the red side): pitch and roll follow the drone again  (CURRENT)  (2026-11-29)
+
+[`firmware/03_drone/v3.4_imu_x_right`](../firmware/03_drone/v3.4_imu_x_right)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU mount (v3.4): flat, chip side up, X arrow -> RED (right) arms, Y arrow -> front (rig.h IMU_X_POINTS 'R')
 ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
 ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
 ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
