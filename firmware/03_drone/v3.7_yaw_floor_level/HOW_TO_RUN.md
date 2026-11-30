@@ -21,11 +21,11 @@ $$\Delta = \frac{y^2}{2x}$$
    which puts the total thrust back where it was. This works in flight too: a yaw turn won't bump the height.
 3. **The yaw auto-tune is limited to ±200 µs**, like the yaw PID (it was 500).
 
-**Simulator, after the fix:**
-- No tip-over in any of 16 runs. The worst tilt was 3.8°.
-- Those runs covered two floor grips (0.35 and 0.6), one motor 3 % or 7 % weak, the center of mass 1 or 2 cm off, `SR,15` / `SP,-10` left over from the dowel, and throttle from 1560 up to 99.7 % of the weight.
-- The yaw auto-tune worked once the throttle was high enough for the floor to let go (85–95 % of the weight). It failed with `ATFAIL,3` below that.
-- In the air, the yaw gains it found hold the heading within 0.34° and overshoot a 45° turn by 8 %.
+**Simulator, after the fix** (with your real weight, 2.4 lb = 1.089 kg with the battery):
+- No tip-over in any of 16 runs. The worst tilt was 4.7°.
+- Those runs covered two floor grips (0.35 and 0.6), one motor 3 % or 7 % weak, the center of mass 1 or 2 cm off, `SR,15` / `SP,-10` left over from the dowel, and throttle from 1560 to 1605. With the simulator's thrust estimate, liftoff at 2.4 lb is about 1578 µs, so the top runs were already past liftoff.
+- One run failed safely: slick floor, a 7 % weak motor, at 1605 (past liftoff). It swung too far (`ATFAIL,2`) and the motors stopped.
+- In the air, the yaw gains it found hold the heading within 0.35° and overshoot a 45° turn by 5 %.
 
 ## How to tune yaw now
 

@@ -104,11 +104,14 @@ static void steps(int axis, const char *label){            /* 4 step tests, wors
 //   Test helper: the same step tests with no dowel (simulated free flight), the dowel pull off.
 // ---------------------------------------------------------------------------------------------
 static void free_steps(int axis, const char *label){       /* the same gains with no dowel */
-    char kg[40]; float a=kg_roll, b=kg_pitch, ln=R.lean; int mode=rig_mode;
+    char kg[40]; float a=kg_roll, b=kg_pitch, ln=R.lean, fp=ff_pitch; int mode=rig_mode;
     tuner_command("KG,0,0"); rig_mode=FREE;
-    if (axis==2) R.lean=0;          /* pitch alone: nothing holds roll, so no sideways weight on roll */
+    if (axis==2){                   /* pitch alone: nothing holds roll, so no sideways weight on roll; */
+        R.lean=0;                   /* and the hover model has no pitch lean, so the lean offset the    */
+        ff_pitch=0;                 /* pitch dowel found (for ITS lean) would be a push that isn't needed */
+    }
     steps(axis, label);
-    R.lean=ln; rig_mode=mode; sprintf(kg, "KG,%g,%g", a, b); tuner_command(kg);
+    R.lean=ln; rig_mode=mode; ff_pitch=fp; sprintf(kg, "KG,%g,%g", a, b); tuner_command(kg);
 }
 // ---------------------------------------------------------------------------------------------
 // static void start(void)
@@ -278,17 +281,17 @@ int main(void){
     { char c[64]; sprintf(c, "F,%g,%g,0", fr1, fp2); tuner_command(c); }   /* the dowel's lean offsets stay on */
     tuner_command("KG,0,0"); tuner_command("KY,0,0,0");
     sim_reset(ry, GROUND, 0, 0); rng=2026;
-    tuner_command("B,1590"); tuner_command("A,4"); tuner_command("SY,0");
+    tuner_command("B,1565"); tuner_command("A,4"); tuner_command("SY,0");
     pc_cap_n=0; pc_cap[0]=0; pc_capture=1;
     {   /* v3.7: the floor model can TIP now (sim_model.h). Watch the tilt and the total thrust. */
-        int loops=0; float tilt=0; double base=4*8.0*0.59*0.59, most=0;
+        int loops=0; float tilt=0; double base=4*8.0*0.565*0.565, most=0;
         arm(); tuner_command("AT,2");
         while ((at_state!=0 || at_done) && loops<20000){ if (loops%25==0) control_heartbeat(2); tick(); service(); loops++;
             if (fabsf(ang_roll)>tilt) tilt=fabsf(ang_roll); if (fabsf(ang_pitch)>tilt) tilt=fabsf(ang_pitch);
             if (ramp_done()){ double tot=0; for (int k=1;k<=4;k++) tot+=thrust_cmd(k); if (tot>most) most=tot; } }
         ok=at_fail==0 && at_valid;
         printf("   yaw auto-tune on the floor: worst tilt %.1f deg, most thrust %.0f %% of the thrust at B (weight = %.0f %%)\n",
-               tilt, 100*most/base, 100*1.2*9.81/base);
+               tilt, 100*most/base, 100*R.mass*9.81/base);
         CHECK(tilt<=5.0f, "v3.7: yaw auto-tune on the floor near liftoff: roll / pitch hold it level (tilt <= 5 deg, it never tips)");
         CHECK(most<=1.03*base, "v3.7: the yaw push doesn't add lift (total thrust within 3 % of the thrust at B)");
     }
@@ -325,7 +328,7 @@ int main(void){
     /* ---------- 7b. a backwards yaw (props swapped): the spin guard must stop it and open the relay ---------- */
     {
         Rig bad=ry; bad.kq=-ry.kq;                  /* the yaw push twists it the wrong way */
-        sim_reset(bad, GROUND, 0, 0); tuner_command("B,1575"); tuner_command("A,4"); tuner_command("SY,0");
+        sim_reset(bad, GROUND, 0, 0); tuner_command("B,1560"); tuner_command("A,4"); tuner_command("SY,0");
         tuner_command("F,0,0,0");
         arm(); tuner_command("SY,20"); tuner_command("G");
         int n=0; while (!kill_latched && n<5000){ if (n%25==0) control_heartbeat(2); tick(); service(); n++; }
@@ -338,7 +341,7 @@ int main(void){
 
     /* ---------- 8. ALL THREE in free flight ---------- */
     printf("--- hover with roll + pitch + yaw (A,3), gusts, the tuned gains ---\n");
-    tuner_command("B,1607");
+    tuner_command("B,1578");                         /* hover: 2.4 lb */
     { char c[64]; sprintf(c, "F,%g,%g,0", fr1, fp2); tuner_command(c); }     /* the lean offsets the dowel FTs learned */
     sim_reset(ry, FREE, 0, 0); gust_level=0.004; rng=99;
     tuner_command("A,3"); tuner_command("S,0,0,0");

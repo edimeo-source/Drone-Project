@@ -258,9 +258,11 @@ static void sim_reset(Rig r, int mode, float r0_deg, float p0_deg){
 // static Rig base_rig(void)
 //   The base simulated drone: the v3.3 dowel estimate plus a yaw estimate for the F450.
 // ---------------------------------------------------------------------------------------------
-/* the base drone: the v3.3 estimate on the dowel, plus a yaw estimate for the F450 */
+/* the base drone: the v3.3 estimate on the dowel, plus a yaw estimate for the F450.
+   v3.7: the real weight, 2.4 lb = 1.089 kg with the battery (it was a 1.2 kg guess). With this thrust
+   estimate (8 N per motor at 2000 us) that puts liftoff near 1578 us. */
 static Rig base_rig(void){
-    Rig r={"base (estimate)", 0.013f, 1.2f, 0.010f, 0.010f, 0.010f, 0.002f, 0.060f, 1.5f, 1560,
+    Rig r={"base (estimate, 2.4 lb with the battery)", 0.013f, 1.089f, 0.010f, 0.010f, 0.010f, 0.002f, 0.060f, 1.5f, 1560,
            {0,1,1,1,1}, 0.022f, 0.015f, 0.35f, 0.045f, 0.004f};
     return r;
 }
