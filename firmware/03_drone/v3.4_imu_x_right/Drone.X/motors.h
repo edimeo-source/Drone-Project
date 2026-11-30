@@ -4,13 +4,14 @@
  *  What    : Pulse limits (1000/2000 us), the per-motor trim #defines, the live +/- limit (200
  *            us) and the motor functions.
  *  Version : v3.4   |   Date: 2026-11-29
- *  Status  : CURRENT. The bracket holds the IMU with its X arrow to the red (right) side; v3.3
- *            assumed X = front, so it read the nose going up/down as roll and the sides as
- *            pitch, and each PID drove the wrong pair of motors. rig.h IMU_X_POINTS 'R' + imu.c
- *            turn the chip's X and Y into the drone's front and left first. Nothing else
- *            changed (same commands, phone app 3.2, PC tuner v9). Host tests pass (132 checks,
- *            including a hand-tilted drone with the IMU turned all 4 ways). Not yet built in
- *            MPLAB.
+ *  Status  : The bracket holds the IMU with its X arrow to the red (right) side; v3.3 assumed X
+ *            = front, so it read the nose going up/down as roll and the sides as pitch, and
+ *            each PID drove the wrong pair of motors. rig.h IMU_X_POINTS 'R' + imu.c turn the
+ *            chip's X and Y into the drone's front and left first. Nothing else changed (same
+ *            commands, phone app 3.2, PC tuner v9). Host tests pass (132 checks, including a
+ *            hand-tilted drone with the IMU turned all 4 ways). Built and run on the dowel Nov
+ *            29-30: pitch and roll right, the auto-tune gains held level, but at a 15 deg
+ *            target it bounced around the target. Replaced by v3.5 (fine tuner, yaw).
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------

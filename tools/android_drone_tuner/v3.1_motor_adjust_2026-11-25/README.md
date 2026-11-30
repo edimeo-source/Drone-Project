@@ -1,6 +1,6 @@
 # Drone Tuner app v3.1  (2026-11-25)
 
-Replaced by [v3.2](../v3.2_autotune_2026-11-29_CURRENT) for firmware 3.3 (auto-tune, lean offsets). 3.1 still works with 3.3, without those.
+Replaced by [v3.2](../v3.2_autotune_2026-11-29) for firmware 3.3 (auto-tune, lean offsets). 3.1 still works with 3.3, without those.
 
 For **Drone.X v3.1** (also fine with 3.0, without the motor adjust). Everything in [3.0](../v3.0_two_axis_2026-11-25), plus:
 

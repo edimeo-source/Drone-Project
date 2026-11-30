@@ -1,0 +1,95 @@
+# Drone.X v3.5 - FINE TUNER (FT: step trials polish the gains) and a YAW PID (A,4 on the floor, A,3 = all three), smoothed targets, dowel pull  (CURRENT)
+
+| | |
+|---|---|
+| **Version** | v3.5 |
+| **Date** | 2026-11-30 |
+| **Status** | CURRENT. FT runs step trials on the dowel (up, back, down, back), changes one gain at a time and keeps it only if two trials agree it is better, until overshoot <= 2 %, settled inside +/-2 % by 1.5 s and steady error <= 1 %. It also learns the lean offset and the dowel's gravity pull (KG, dowel only) and reports the dowel friction (FTWARN when it is high). Yaw PID with its own auto-tune and fine-tune on the floor; smoothed targets (SF); calm start; spin guard. Host tests pass (all earlier checks + 44 in tune_test.c on a new dowel / floor / free-flight simulator; phone app 3.3 and PC tuner v10 tested against its output). Not yet built in MPLAB. |
+| **Board** | PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK, 60 MHz PBCLK) |
+
+## J12 pinout for this version
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU mount (v3.4): flat, chip side up, X arrow -> RED (right) arms, Y arrow -> front (rig.h IMU_X_POINTS 'R')
+ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
+Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
+  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
+  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
+Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
+                   (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
+PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+Every `.c` and `.h` file starts with the same pinout in a comment, and every function has a title block above it.
+
+## How to use it
+
+1. Download the repo (Code > Download ZIP) and copy the `Drone.X` folder somewhere (e.g. `MPLABXProjects`).
+2. In MPLAB X: **File > Open Project** and pick `Drone.X`. It is already set up for the PIC32MZ2048EFM144 and XC32.
+3. Build and program.
+
+**Host tests** (PC only, needs gcc): `sh host_tests/run_tests.sh` from this folder. They test the logic, not the real hardware.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `HOW_TO_RUN.md` | Notes that came with this version. |
+| `Drone.X/BLE_INTEGRATION_VERSION.txt` | One-line version note. |
+| `Drone.X/Makefile` | MPLAB X project makefile. |
+| `Drone.X/autotune.c` | Auto-tune (AT): two relay tests on the selected axis (roll / pitch on the dowel, yaw on the floor) -> Kp, Ki, Kd for 3 rules + the lean offset. |
+| `Drone.X/autotune.h` | Auto-tune state, settings (d1, d2, h1, h2, rule), results, fail codes and functions, with the math in the header comment. |
+| `Drone.X/bluefruit.c` | Adafruit Bluefruit LE SPI Friend driver (SDEP over SPI1, shared with the IMU): the phone link. |
+| `Drone.X/bluefruit.h` | Bluetooth functions and shared link state. |
+| `Drone.X/config.bits` | Configuration bits (120 MHz SYSCLK, 60 MHz PBCLK). `#include`d by main.c, never added as a source file. |
+| `Drone.X/control.c` | The 4 ms control loop (Timer4 interrupt): IMU -> filter -> smoothed targets -> roll, pitch and YAW PIDs (+ lean offsets, dowel pull) -> 4-motor mixer, plus arming, soft start, calm start and every safety check (60 deg, spin guard). |
+| `Drone.X/control.h` | Shared flight state (axis 1-4, throttle, roll / pitch / yaw gains and targets, smoothed references, lean offsets, dowel pull, RC, PC, YC, the 4 pulses) and the control-loop functions. |
+| `Drone.X/delay.c` | Timer3 millisecond delays. |
+| `Drone.X/delay.h` | Delay functions. |
+| `Drone.X/finetune.c` | Fine tuner (FT, v3.5): step trials up / back / down / back on the real drone, scored the same way every time; one gain change per trial, kept only if two trials agree; learns the lean offset and the dowel pull; reports dowel friction. |
+| `Drone.X/finetune.h` | How the fine tuner works (trial, score, which gain, limits, safety), its state and functions. |
+| `Drone.X/imu.c` | LSM6DSO IMU on SPI1: settings, calibration, then every 4 ms the chip's X / Y turned into the drone's front / left (rig.h IMU_X_POINTS) and the complementary filter -> roll, pitch, yaw. |
+| `Drone.X/imu.h` | IMU angles, rates and the sign rules in drone terms (roll + = left side up, pitch + = nose up), whichever way the board is turned, plus the IMU functions. |
+| `Drone.X/main.c` | Program entry: start-up, then the main loop (PuTTY keys, PC and phone commands, the fine tuner's scoring and reports, status). |
+| `Drone.X/motors.c` | ESC pulse outputs: Timer2 at 50 Hz with OC1-OC4, the motor-power relay pin, the per-motor trims and the live +/- per motor (O command). |
+| `Drone.X/motors.h` | Pulse limits (1000/2000 us), the per-motor trim #defines, the live +/- limit (200 us) and the motor functions. |
+| `Drone.X/noise.c` | 60 s IMU noise test (RMS noise, jitter, drift) with PASS/FAIL. |
+| `Drone.X/noise.h` | Noise-test functions and flag. |
+| `Drone.X/pid.c` | PID math (one step, with anti-windup). |
+| `Drone.X/pid.h` | PID function prototype and the loop time. |
+| `Drone.X/rig.h` | Which rig this build drives (RIG_SEESAW), how motor power is wired (NO_RELAY) and which way the IMU's X arrow points (IMU_X_POINTS 'R' = red / right side). |
+| `Drone.X/tuner.c` | PID-tuner protocol (PC or phone): axis, gains and targets for roll / pitch / yaw, smoothing, lean offsets, dowel pull, step tests, the auto-tune and fine-tune commands and their recordings. |
+| `Drone.X/tuner.h` | Tuner functions, the shared step-test state and the fine-tune recording hooks. |
+| `Drone.X/uart.c` | UART2 link to the PC (PuTTY and the PC tuner) with an interrupt-driven receive buffer. |
+| `Drone.X/uart.h` | UART2 functions. |
+| `host_tests/at_grid.c` | Host tool: grid search of the auto-tune rule numbers (c1, c2, f) on the simulated rig. |
+| `host_tests/autotune_test.c` | Host test: auto-tunes a simulated dowel rig (motor lag, 50 Hz ESC frames, gyro noise, lean, friction) and free flight with the real 4 ms loop, 17 variations, KILL, refusals; writes the real firmware output for the app / tuner tests. |
+| `host_tests/fly_test.c` | Host test: flies a simulated drone (physics model in place of the IMU) with the real 4 ms loop: levels each axis, holds the demo angles, a wrong sign ends at the tip cutoff. |
+| `host_tests/fw_test.c` | Host test: arming, relay, heartbeat, motor output and PC data (runs on a PC with gcc). |
+| `host_tests/imu_mount_test.c` | Host test (v3.4): tilts the drone by hand through the real imu_calc() with the IMU board turned all 4 ways (built once per IMU_X_POINTS) and reproduces v3.3's pitch / roll swap. |
+| `host_tests/mix_test.c` | Host test: the two PIDs, the 4-motor mixer signs, one axis at a time, every v3.x command including O (live +/- per motor), and the step-test dumps. |
+| `host_tests/run_tests.sh` | Runs every host test with gcc (Linux, macOS or WSL). |
+| `host_tests/sim_ble.c` | Host test: the Bluetooth driver against a simulated Bluefruit module (RUN_BEGIN with dec and kind). |
+| `host_tests/sim_harness.h` | Host test support (v3.5): runs the real 4 ms loop on sim_model.h and does what main() does between loops; step-test scoring written apart from finetune.c. |
+| `host_tests/sim_model.h` | Host test support (v3.5): the simulated drone: dowel (pendulum, Coulomb friction, stick-slip), floor (yaw with grip), free flight, motor lag, 50 Hz ESC frames, gyro noise, gusts. |
+| `host_tests/stubs_ble.c` | Host test: empty Bluetooth functions for the tests that do not use Bluetooth. |
+| `host_tests/stubs_ble_cap.c` | Host test: Bluetooth stand-in that keeps everything sent to the phone (a phone is 'connected'). |
+| `host_tests/trim_test.c` | Host test: the per-motor trims (built with test trim values). |
+| `host_tests/tune_test.c` | Host test (v3.5): fine tuner on simulated dowels (roll, pitch, a top-heavy drone, a sticky dowel), repeatability, stopping it, yaw auto-tune and fine-tune on the floor, then all three PIDs in simulated free flight; writes fw_out for the app / PC tuner tests. |
+| `host_tests/v12_test.c` | Host test: the 60 deg tip cutoff and the end of a recorded run. |
+| `Drone.X/nbproject/configurations.xml` |  |
+| `Drone.X/nbproject/project.xml` |  |
+| `host_tests/stub/defs.c` | Host test support: the stand-in PIC32 registers (plain variables). |
+| `host_tests/stub/p32xxxx.h` | Host test support: stand-in PIC32 register declarations. |
+| `host_tests/stub/xc.h` | Host test support: stand-in for <xc.h> so the firmware compiles with gcc. |
+| `host_tests/stub/sys/attribs.h` | Host test support: stand-in for <sys/attribs.h> (__ISR becomes nothing). |
