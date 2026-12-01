@@ -7,34 +7,34 @@ All connections are on the **J12 header of the PIC32MZ EF Starter Kit**. Pin fun
 
 This page is generated from the same tables that are printed at the top of every source file.
 
-## Current wiring (v3.8, same as v3.6 and v3.7: the relay back on pin 33, PIC on USB, Bluefruit VIN on pin 17)
+## Current wiring (v3.9, USB only: the IMU and the 4 ESCs)
 
-The 7805 failed on Nov 28 and the relay came out (v3.3 - v3.5: battery straight to the ESCs). On Nov 30 the relay was fixed and v3.6 uses it again: battery + -> relay COM -> NO -> PDB, CH1 on pin 33, ground on pin 34. The kit still runs on the laptop's USB. The seesaw (Seesaw.X v2.0) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only.
+The 7805 failed on Nov 28 and the relay came out (v3.3 - v3.5). On Nov 30 the relay was fixed and v3.6 - v3.8 used it again. **From Dec 1 (v3.9) the drone is just the PIC32 kit + IMU on the laptop's USB, the 4 ESCs and motors, and the battery through the frame's power plate:** no relay, no Bluefruit, no separate PDB. Pins 17, 33, 34 and 40 are free. The seesaw (Seesaw.X v2.1) uses the same pins with ESC 1 = left arm (11) and ESC 2 = right arm (12) only, and a plug-in Y lead from the battery to both ESCs.
 
 | J12 pin | PIC32 pin | Connected to |
 |---|---|---|
 | 1 | +3.3 V | IMU 3V3 |
 | 2 | +5V_EXT (input) | **nothing since v3.3** (was +5 V from the 7805; dead on USB power) |
 | 6 | GND | IMU GND |
-| 7 | RA14 -> SDI1 (`SDI1R=13`) | SPI1 MISO: IMU SDO + Bluefruit MISO |
+| 7 | RA14 -> SDI1 (`SDI1R=13`) | SPI1 MISO: IMU SDO (+ Bluefruit MISO up to v3.8) |
 | 8 | RG6 = U2RX | **PC serial, never wire** |
-| 9 | GND | Bluefruit GND (any GND pin works) |
+| 9 | GND | Bluefruit GND up to v3.8 (free in v3.9) |
 | 10 | RB14 = U2TX (= SW3) | **PC serial, never wire, never press SW3** |
 | 11 | RD0 -> OC1 (`RPD0R=12`) | ESC 1 front-left signal |
 | 12 | RF2 -> OC2 (`RPF2R=11`) | ESC 2 front-right signal |
 | 14 | GND | ESC 1 signal ground |
 | 16 | RK1 | IMU CS |
-| 17 | +3.3 V | **Bluefruit VIN (v3.3)** |
+| 17 | +3.3 V | Bluefruit VIN in v3.3 - v3.8 (**free in v3.9**) |
 | 19 | RF5 -> OC4 (`RPF5R=11`) | ESC 4 back-right signal |
 | 20 | GND | ESC 2 signal ground |
 | 21 | RF4 -> OC3 (`RPF4R=11`) | ESC 3 back-left signal |
-| 23 | RD1 = SCK1 | SPI1 clock: IMU SCL + Bluefruit SCK |
+| 23 | RD1 = SCK1 | SPI1 clock: IMU SCL (+ Bluefruit SCK up to v3.8) |
 | 25 | GND | ESC 3 signal ground |
 | 30 | GND | ESC 4 signal ground |
-| 33 | RK4 | **Relay CH1** (HIGH = motor power on): up to v3.2 and again from v3.6 (nothing wired in v3.3 - v3.5) |
-| 34 | GND | Relay ground (up to v3.2 and from v3.6) |
-| 37 | RD10 -> SDO1 (`RPD10R=5`) | SPI1 MOSI: IMU SDA + Bluefruit MOSI |
-| 40 | RJ3 (digital only) | Bluefruit CS (from v3.2; pin 13 up to v3.1) |
+| 33 | RK4 | Relay CH1 (HIGH = motor power on) up to v3.2 and in v3.6 - v3.8 (**free in v3.3 - v3.5 and v3.9**; still driven LOW) |
+| 34 | GND | Relay ground up to v3.2 and in v3.6 - v3.8 (free in v3.9) |
+| 37 | RD10 -> SDO1 (`RPD10R=5`) | SPI1 MOSI: IMU SDA (+ Bluefruit MOSI up to v3.8) |
+| 40 | RJ3 (digital only) | Bluefruit CS in v3.2 - v3.8 (pin 13 up to v3.1; **free in v3.9**, not touched) |
 
 Kit parts used by the code:
 
@@ -304,7 +304,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Seesaw.X v2.0 - the seesaw v2 print: one PID on 2 ESCs, any angle -25..25, step tests and sequences  (CURRENT seesaw)  (2026-11-29)
+### Seesaw.X v2.0 - the seesaw v2 print: one PID on 2 ESCs, any angle -25..25, step tests and sequences  (2026-11-29)
 
 [`firmware/02_seesaw/04_seesaw_v2`](../firmware/02_seesaw/04_seesaw_v2)
 
@@ -323,6 +323,28 @@ Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
 Motor power ...... NO relay (v3.3): battery -> PDB -> ESCs directly; every stop = 1000 us to the ESCs
                    (pin 33 RK4 is still driven LOW but nothing is wired to it). Pull the battery to cut motor power.
 PIC power ........ the laptop's USB (the 7805 failed Nov 28; nothing on pin 2)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+### Seesaw.X v2.1 - USB only (no Bluetooth, no PDB, no relay): the seesaw v2 print run from the Seesaw Tuner  (CURRENT seesaw)  (2026-12-01)
+
+[`firmware/02_seesaw/05_seesaw_v2.1_usb_only`](../firmware/02_seesaw/05_seesaw_v2.1_usb_only)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU on the hub seat: X arrow ALONG THE AXLE, 'L' side toward ESC 1 -> beam angle = roll, + = LEFT arm up
+ESC 1 LEFT arm ... signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 RIGHT arm .. signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 / 4 outputs  pins 21 / 19 held at 1000 us, nothing plugged in
+ESC red 5 V wires . NOT connected
+Motor power ...... NO relay, NO PDB (v2.1): battery -> plug-in Y lead -> both ESCs
+                   every stop = 1000 us to the ESCs; pull the battery to cut motor power
+PIC32 + IMU power  the laptop's USB, which is also the only link (Seesaw Tuner 1.1; no Bluetooth: rig.h NO_BLE 1)
+Free J12 pins .... 17 and 40 (old Bluefruit)
 PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
   pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
@@ -652,7 +674,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Drone.X v3.8 - ready to fly: changing the throttle in flight keeps the integrals, a first-flight plan (tether, takeoff, nudging T, landing)  (CURRENT)  (2026-11-30)
+### Drone.X v3.8 - ready to fly: changing the throttle in flight keeps the integrals, a first-flight plan (tether, takeoff, nudging T, landing)  (2026-11-30)
 
 [`firmware/03_drone/v3.8_flight_ready`](../firmware/03_drone/v3.8_flight_ready)
 
@@ -672,6 +694,29 @@ Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
 Motor-power relay . CH1 = J12 pin 33 (RK4), HIGH = motor power ON, LOW/reset = power cut (back in v3.6)
                    relay ground J12 pin 34; battery + -> relay COM -> NO -> plate + pad (ESCs); rig.h NO_RELAY 0
 PIC power ........ the laptop's USB (Bluefruit VIN stays on pin 17)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+### Drone.X v3.9 - USB only: no relay, no Bluetooth, no PDB; the PIC32 + IMU on the laptop's USB, run from PC tuner v11  (CURRENT)  (2026-12-01)
+
+[`firmware/03_drone/v3.9_usb_only`](../firmware/03_drone/v3.9_usb_only)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU mount (v3.4): flat, chip side up, X arrow -> RED (right) arms, Y arrow -> front (rig.h IMU_X_POINTS 'R')
+ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
+ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
+ESC red 5 V wires . NOT connected (the ESCs are powered by the battery through the frame's power plate)
+Motor power ...... NO relay, NO PDB (v3.9): battery -> the frame's power plate -> the 4 ESCs
+                   every stop = 1000 us to the ESCs; pull the battery to cut motor power
+PIC32 + IMU power  the laptop's USB, which is also the only link (PC tuner v11; no Bluetooth: rig.h NO_BLE 1)
+Free J12 pins .... 17 and 40 (old Bluefruit), 33 and 34 (old relay)
 PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
   pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13

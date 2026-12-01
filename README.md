@@ -15,7 +15,8 @@ An F450 quad frame flown by a **PIC32MZ2048EFM144 EF Starter Kit**. It uses:
 - since v3.6, the **motor-power relay is back** (fixed): ARM closes it, every stop cuts motor power again;
 - since v3.7, the yaw tune on the floor **can't tip it over**: roll and pitch hold it level and the yaw push adds no lift;
 - since v3.8, it is **ready for the first flights**: changing the throttle in flight no longer upsets the level hold, and the guide has a tethered first-flight plan (there is no height sensor: the throttle sets the thrust, not the height);
-- a **backup seesaw rig** (seesaw v2 print + Seesaw.X v2.0 + its own PC tuner and phone app) for the demo.
+- since v3.9, it is **USB only**: no relay, no Bluetooth, no PDB. The PIC32 and IMU run on the laptop's USB, the battery feeds the ESCs, and the PC tuner runs everything;
+- a **backup seesaw rig** (seesaw v2 print + Seesaw.X v2.1, USB only, + its own PC tuner) for the demo.
 
 The first stage follows the professor's plan: a tethered drone, two PWM groups (front pair and back pair), and a **pitch-only PID**.
 
@@ -37,12 +38,12 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 
 | What | Where |
 |---|---|
-| Drone firmware (MPLAB X project) | [`firmware/03_drone/v3.8_flight_ready/Drone.X`](firmware/03_drone/v3.8_flight_ready/Drone.X) |
-| How to run v3.8: **first flight** (can it hold 2 ft and stay level, the tether, takeoff, nudging T, landing), then the v3.7 yaw-on-the-floor guide, the v3.6 relay wiring and checks, and the v3.5 guide (tuning order: roll and pitch on the dowel, `AT` then `FT`; yaw on the floor; then all three; the commands, how it works) | [`firmware/03_drone/v3.8_flight_ready/HOW_TO_RUN.md`](firmware/03_drone/v3.8_flight_ready/HOW_TO_RUN.md) |
-| PC PID tuner (USB or Bluetooth) | [`tools/pc_pid_tuner/v10_finetune_yaw_2026-11-30_CURRENT`](tools/pc_pid_tuner/v10_finetune_yaw_2026-11-30_CURRENT) |
-| Android app (install the APK) | [`tools/android_drone_tuner/v3.4_flight_2026-11-30_CURRENT`](tools/android_drone_tuner/v3.4_flight_2026-11-30_CURRENT) |
-| **Backup rig: the seesaw** - firmware + guide | [`firmware/02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) ([`HOW_TO_RUN.md`](firmware/02_seesaw/04_seesaw_v2/HOW_TO_RUN.md)) |
-| Seesaw PC tuner (replaces PuTTY) / seesaw phone app | [`tools/pc_seesaw_tuner/v1_2026-11-29_CURRENT`](tools/pc_seesaw_tuner/v1_2026-11-29_CURRENT) / [`tools/android_seesaw_tuner/v1.0_2026-11-29_CURRENT`](tools/android_seesaw_tuner/v1.0_2026-11-29_CURRENT) |
+| Drone firmware (MPLAB X project) | [`firmware/03_drone/v3.9_usb_only/Drone.X`](firmware/03_drone/v3.9_usb_only/Drone.X) |
+| How to run v3.9: **USB-only wiring** (what's on the drone, power-up order, stopping), then the **first flight** (can it hold 2 ft and stay level, the tether, takeoff, nudging T, landing), the v3.7 yaw-on-the-floor guide and the v3.5 guide (tuning order: roll and pitch on the dowel, `AT` then `FT`; yaw on the floor; then all three; the commands, how it works) | [`firmware/03_drone/v3.9_usb_only/HOW_TO_RUN.md`](firmware/03_drone/v3.9_usb_only/HOW_TO_RUN.md) |
+| PC PID tuner (USB) | [`tools/pc_pid_tuner/v11_usb_2026-12-01_CURRENT`](tools/pc_pid_tuner/v11_usb_2026-12-01_CURRENT) |
+| Android app | not used from v3.9 (no Bluetooth); the last one is [`tools/android_drone_tuner/v3.4_flight_2026-11-30`](tools/android_drone_tuner/v3.4_flight_2026-11-30) |
+| **Backup rig: the seesaw** - firmware + guide + setup pictures | [`firmware/02_seesaw/05_seesaw_v2.1_usb_only`](firmware/02_seesaw/05_seesaw_v2.1_usb_only) ([`HOW_TO_RUN.md`](firmware/02_seesaw/05_seesaw_v2.1_usb_only/HOW_TO_RUN.md), [`setup/SETUP.md`](firmware/02_seesaw/05_seesaw_v2.1_usb_only/setup/SETUP.md)) |
+| Seesaw PC tuner (USB, replaces PuTTY) | [`tools/pc_seesaw_tuner/v1.1_usb_2026-12-01_CURRENT`](tools/pc_seesaw_tuner/v1.1_usb_2026-12-01_CURRENT) |
 | Seesaw v2 to print | [`cad/08_seesaw_v2_CURRENT`](cad/08_seesaw_v2_CURRENT) |
 | Electronics tray to print | [`cad/07_box_v5_honeycomb_tray_CURRENT`](cad/07_box_v5_honeycomb_tray_CURRENT) (+ collar v3.1 from [`cad/04_box_v3_tray_and_collar`](cad/04_box_v3_tray_and_collar)) |
 | Sensor deck to print | [`cad/sensor_deck/v3_1_CURRENT`](cad/sensor_deck/v3_1_CURRENT) (puts the IMU's X arrow to the front: set `rig.h` `IMU_X_POINTS 'F'` if you switch to it) |
@@ -65,14 +66,14 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 | Check the IMU wiring (WHO_AM_I = 0x6C) | [`01_bench_tests/04_imu_wiring_test`](firmware/01_bench_tests/04_imu_wiring_test) |
 | Read IMU angles | [`01_bench_tests/03_imu_roll_pitch_yaw_spi`](firmware/01_bench_tests/03_imu_roll_pitch_yaw_spi) |
 | Click the relay from the phone (START/STOP) | [`01_bench_tests/09_bluefruit_relay_test`](firmware/01_bench_tests/09_bluefruit_relay_test) |
-| **Run the seesaw demo** (any angle -25..25, step tests, sequences) | [`02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) |
-| **Fly it for the first time** (tethered to about 2 ft, then free) | [`03_drone/v3.8_flight_ready/HOW_TO_RUN.md`](firmware/03_drone/v3.8_flight_ready/HOW_TO_RUN.md) |
-| **Auto-tune the drone on the dowel** (it finds its own gains + lean offset) | [`03_drone/v3.8_flight_ready/HOW_TO_RUN.md`](firmware/03_drone/v3.8_flight_ready/HOW_TO_RUN.md) |
-| **Fine-tune it so it sits on the target** (no bouncing around 15 deg) and **tune yaw on the floor** | [`03_drone/v3.8_flight_ready/HOW_TO_RUN.md`](firmware/03_drone/v3.8_flight_ready/HOW_TO_RUN.md) |
+| **Run the seesaw demo** (any angle -25..25, step tests, sequences) | [`02_seesaw/05_seesaw_v2.1_usb_only`](firmware/02_seesaw/05_seesaw_v2.1_usb_only) |
+| **Fly it for the first time** (tethered to about 2 ft, then free) | [`03_drone/v3.9_usb_only/HOW_TO_RUN.md`](firmware/03_drone/v3.9_usb_only/HOW_TO_RUN.md) |
+| **Auto-tune the drone on the dowel** (it finds its own gains + lean offset) | [`03_drone/v3.9_usb_only/HOW_TO_RUN.md`](firmware/03_drone/v3.9_usb_only/HOW_TO_RUN.md) |
+| **Fine-tune it so it sits on the target** (no bouncing around 15 deg) and **tune yaw on the floor** | [`03_drone/v3.9_usb_only/HOW_TO_RUN.md`](firmware/03_drone/v3.9_usb_only/HOW_TO_RUN.md) |
 | **Pitch and roll look swapped / the IMU sits turned** (one letter in `rig.h`) | [`03_drone/v3.4_imu_x_right/HOW_TO_RUN.md`](firmware/03_drone/v3.4_imu_x_right/HOW_TO_RUN.md) |
 | Find the liftoff pulse | [`01_bench_tests/12_liftoff_throttle_test`](firmware/01_bench_tests/12_liftoff_throttle_test) |
 | Match the 4 motors (trims) | [`01_bench_tests/11_motor_calibration_test`](firmware/01_bench_tests/11_motor_calibration_test) |
-| Fly / tune the drone | [`03_drone/v3.8_flight_ready`](firmware/03_drone/v3.8_flight_ready) |
+| Fly / tune the drone | [`03_drone/v3.9_usb_only`](firmware/03_drone/v3.9_usb_only) |
 | **Stop the drone spinning on the tether** (motor adjust buttons) | [`03_drone/v3.2_ble_cs_pin40/HOW_TO_RUN.md`](firmware/03_drone/v3.2_ble_cs_pin40/HOW_TO_RUN.md) section 5 |
 
 ## Every version, in order
@@ -119,14 +120,16 @@ The firmware is in the order it was written. Every `.c` / `.h` file starts with 
 | 2026-11-29 | Drone.X v3.3 | Auto-tune (two relay tests -> Kp, Ki, Kd + lean offset), lean offsets F, no relay (the 7805 failed: battery straight to the ESCs, PIC on USB, Bluefruit VIN on pin 17) | [`firmware/03_drone/v3.3_autotune_no_relay`](firmware/03_drone/v3.3_autotune_no_relay) |
 | 2026-11-29 | PC tuner v9 + Android app 3.2 | Auto-tune box / card, lean offsets, connect never overwrites a fresh auto-tune | [`tools`](tools) |
 | 2026-11-29 | CAD: **seesaw v2 (current seesaw)** | Backup rig: 225 mm arms, 608 bearings, ESCs on the arms, IMU seat, cable shafts to the kit, stops at 30 deg, weight pockets | [`cad/08_seesaw_v2_CURRENT`](cad/08_seesaw_v2_CURRENT) |
-| 2026-11-29 | **Seesaw.X v2.0 (current seesaw)** | One PID on 2 ESCs from the v3.3 code: any angle -25..25, step tests, sequences (Q), 40 deg cutoff, stuck-on-a-post stop | [`firmware/02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) |
+| 2026-11-29 | Seesaw.X v2.0 | One PID on 2 ESCs from the v3.3 code: any angle -25..25, step tests, sequences (Q), 40 deg cutoff, stuck-on-a-post stop | [`firmware/02_seesaw/04_seesaw_v2`](firmware/02_seesaw/04_seesaw_v2) |
 | 2026-11-29 | Seesaw Tuner (PC) v1 + Seesaw Tuner app 1.0 | The seesaw's own PC tuner (replaces PuTTY) and phone app | [`tools`](tools) |
 | 2026-11-29 | Drone.X v3.4 | The IMU bracket turns the board 90 deg (X arrow to the red side): v3.3 had pitch and roll swapped, so each PID drove the wrong motor pair. rig.h IMU_X_POINTS + imu.c fix it in software | [`firmware/03_drone/v3.4_imu_x_right`](firmware/03_drone/v3.4_imu_x_right) |
 | 2026-11-30 | Drone.X v3.5 | Fine tuner (FT: step trials, one gain change at a time, kept only if two trials agree; learns the lean offset and the dowel pull, reports dowel friction) and a yaw PID with its own auto-tune / fine-tune on the floor; smoothed targets | [`firmware/03_drone/v3.5_finetune_yaw`](firmware/03_drone/v3.5_finetune_yaw) |
 | 2026-11-30 | PC tuner v10 + Android app 3.3 | Fine-tune box / card with every trial's line, yaw axis, gains and target, 3 lean offsets, smoothing, dowel pull | [`tools`](tools) |
 | 2026-11-30 | Drone.X v3.6 | The relay is fixed and back (rig.h NO_RELAY 0: ARM closes it, every stop opens it); a second yaw guard for a backwards yaw on the floor. App 3.3.1 / tuner v10: relay wording | [`firmware/03_drone/v3.6_relay_back`](firmware/03_drone/v3.6_relay_back) |
 | 2026-11-30 | Drone.X v3.7 | The yaw tune on the floor tipped the drone over: in A,4 roll / pitch now hold it level, the yaw push adds no lift (y^2/2x off all motors), the yaw auto-tune is limited to 200 us. App 3.3.2 | [`firmware/03_drone/v3.7_yaw_floor_level`](firmware/03_drone/v3.7_yaw_floor_level) |
-| 2026-11-30 | **Drone.X v3.8 (current)** + app 3.4 | Ready for the first flights: changing the throttle in flight keeps the integrals (each nudge used to wobble it ~3 deg); first-flight plan with a 2 ft tether. App 3.4: T -10 / -5 / +5 / +10 buttons | [`firmware/03_drone/v3.8_flight_ready`](firmware/03_drone/v3.8_flight_ready) |
+| 2026-11-30 | Drone.X v3.8 + app 3.4 | Ready for the first flights: changing the throttle in flight keeps the integrals (each nudge used to wobble it ~3 deg); first-flight plan with a 2 ft tether. App 3.4: T -10 / -5 / +5 / +10 buttons | [`firmware/03_drone/v3.8_flight_ready`](firmware/03_drone/v3.8_flight_ready) |
+| 2026-12-01 | **Drone.X v3.9 (current)** + PC tuner v11 | USB only: no relay, no Bluetooth, no PDB. PIC32 + IMU on the laptop's USB, battery to the ESCs, everything from the PC tuner (v11: USB only, Nudge T buttons) | [`firmware/03_drone/v3.9_usb_only`](firmware/03_drone/v3.9_usb_only) |
+| 2026-12-01 | **Seesaw.X v2.1 (current seesaw)** + Seesaw Tuner 1.1 | USB only (no Bluetooth, no PDB: a plug-in Y lead feeds both ESCs); setup sheet and labeled pictures in setup/ | [`firmware/02_seesaw/05_seesaw_v2.1_usb_only`](firmware/02_seesaw/05_seesaw_v2.1_usb_only) |
 
 ## Repo layout
 
@@ -135,8 +138,8 @@ Drone-Project/
 ├── firmware/
 │   ├── 00_flight_controller_draft/   Nov 4 practice flight controller (I2C IMU, 400 Hz ESC frame)
 │   ├── 01_bench_tests/               one-file test programs: ESCs, motors, IMU, relay, motor ID, calibration, liftoff
-│   ├── 02_seesaw/                    the 2-motor seesaw rig (single file, SewSaw.X, then Seesaw.X v2.0 for the v2 print)
-│   └── 03_drone/                     Drone.X v0.1 -> v3.8 (each a complete MPLAB X project)
+│   ├── 02_seesaw/                    the 2-motor seesaw rig (single file, SewSaw.X, then Seesaw.X v2.0 / v2.1 for the v2 print)
+│   └── 03_drone/                     Drone.X v0.1 -> v3.9 (each a complete MPLAB X project)
 ├── tools/
 │   ├── pc_pid_tuner/                 PC tuner GUI, v1 -> v10 (which firmware each pairs with)
 │   ├── android_drone_tuner/          phone app, v2.0 -> v3.3 (APK + source)
@@ -167,7 +170,7 @@ Drone-Project/
 // ---------------------------------------------------------------------------------------------
 ```
 
-## Current J12 pinout (v3.8, same as v3.6 and v3.7: the v3.3 - v3.5 wiring plus the relay back on pin 33, Bluefruit VIN on pin 17)
+## Current J12 pinout (v3.9, USB only: the IMU and the 4 ESCs; no relay, no Bluefruit, no PDB)
 
 ```text
 IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
@@ -178,13 +181,11 @@ ESC 1 front-left .. signal J12 pin 11 (RD0 -> OC1)   ground pin 14
 ESC 2 front-right . signal J12 pin 12 (RF2 -> OC2)   ground pin 20
 ESC 3 back-left ... signal J12 pin 21 (RF4 -> OC3)   ground pin 25
 ESC 4 back-right .. signal J12 pin 19 (RF5 -> OC4)   ground pin 30
-ESC red 5 V wires . NOT connected (ESCs are powered by the battery/PDB)
-Bluefruit SPI Friend (shares SPI1 with the IMU through splitter wires)
-  VIN pin 17 (+3.3 V: pin 2 is dead on USB power, v3.3)   GND any J12 GND pin (e.g. 9)
-  SCK pin 23   MOSI pin 37   MISO pin 7   CS pin 40 (RJ3)   IRQ and RST not connected
-Motor-power relay . CH1 = J12 pin 33 (RK4), HIGH = motor power ON, LOW/reset = power cut (back in v3.6)
-                   relay ground J12 pin 34; battery + -> relay COM -> NO -> plate + pad (ESCs); rig.h NO_RELAY 0
-PIC power ........ the laptop's USB (Bluefruit VIN stays on pin 17)
+ESC red 5 V wires . NOT connected (the ESCs are powered by the battery through the frame's power plate)
+Motor power ...... NO relay, NO PDB (v3.9): battery -> the frame's power plate -> the 4 ESCs
+                   every stop = 1000 us to the ESCs; pull the battery to cut motor power
+PIC32 + IMU power  the laptop's USB, which is also the only link (PC tuner v11; no Bluetooth: rig.h NO_BLE 1)
+Free J12 pins .... 17 and 40 (old Bluefruit), 33 and 34 (old relay)
 PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
   pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13

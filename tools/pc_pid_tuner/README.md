@@ -10,7 +10,7 @@ It is a Python GUI. It has:
 
 v1-v3 talk over the USB serial port. v4-v9 can also use Bluetooth LE. Use the version that matches the firmware
 (v7 - v9 can select the axis and send roll gains, for Drone.X v3.x; v8 adds the motor adjust buttons for v3.1; v9 adds the
-auto-tune box and lean offsets for v3.3 and v3.4; v10 adds the fine-tune box and yaw for v3.5 - v3.8). The seesaw has its own tuner: [`../pc_seesaw_tuner`](../pc_seesaw_tuner).
+auto-tune box and lean offsets for v3.3 and v3.4; v10 adds the fine-tune box and yaw for v3.5 - v3.8; v11 is USB only, with Nudge T buttons, for v3.9). The seesaw has its own tuner: [`../pc_seesaw_tuner`](../pc_seesaw_tuner).
 
 | Version | Date | Pairs with firmware |
 |---|---|---|
@@ -23,4 +23,5 @@ auto-tune box and lean offsets for v3.3 and v3.4; v10 adds the fine-tune box and
 | [`v7_ble_two_axis_2026-11-25`](v7_ble_two_axis_2026-11-25) | 2026-11-25 | Drone.X v3.0 (also runs v3.1, without the motor adjust buttons) |
 | [`v8_ble_motor_adjust_2026-11-25`](v8_ble_motor_adjust_2026-11-25) | 2026-11-25 | Drone.X v3.1 / v3.2 |
 | [`v9_autotune_2026-11-29`](v9_autotune_2026-11-29) | 2026-11-29 | Drone.X v3.3 and v3.4 |
-| [`v10_finetune_yaw_2026-11-30_CURRENT`](v10_finetune_yaw_2026-11-30_CURRENT) | 2026-11-30 | Drone.X v3.5 - v3.8 (current) |
+| [`v10_finetune_yaw_2026-11-30`](v10_finetune_yaw_2026-11-30) | 2026-11-30 | Drone.X v3.5 - v3.8 |
+| [`v11_usb_2026-12-01_CURRENT`](v11_usb_2026-12-01_CURRENT) | 2026-12-01 | Drone.X v3.9 (current; v3.5 - v3.8 over USB too) |

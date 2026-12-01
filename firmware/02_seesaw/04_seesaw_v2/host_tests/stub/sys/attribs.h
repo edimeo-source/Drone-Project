@@ -3,11 +3,11 @@
  *  File    : firmware/02_seesaw/04_seesaw_v2/host_tests/stub/sys/attribs.h
  *  What    : Host test support: stand-in for <sys/attribs.h> (__ISR becomes nothing).
  *  Version : seesaw v2.0   |   Date: 2026-11-29
- *  Status  : CURRENT backup rig for the demo. Built from drone v3.3: same board, wiring and
- *            commands, one axis, no auto-tune. Adds sequences (Q: up to 5 angles in one
- *            recorded run), a 40 deg cutoff (the posts stop the beam at 30) and a
- *            stuck-on-a-post stop (3 s). Host tests pass (98 checks, including a simulated v2
- *            print). Not yet built in MPLAB.
+ *  Status  : Replaced Dec 1 by v2.1 (USB only: no Bluetooth, no PDB); the PID and commands are
+ *            the same. Built from drone v3.3: same board, wiring and commands, one axis, no
+ *            auto-tune. Adds sequences (Q: up to 5 angles in one recorded run), a 40 deg cutoff
+ *            (the posts stop the beam at 30) and a stuck-on-a-post stop (3 s). Host tests pass
+ *            (98 checks, including a simulated v2 print). Not yet built in MPLAB.
  *  Runs on : a PC (gcc), not the PIC32. Start it with host_tests/run_tests.sh
  * ============================================================================================ */
 

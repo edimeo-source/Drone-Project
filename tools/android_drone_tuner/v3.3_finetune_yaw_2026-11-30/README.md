@@ -1,6 +1,6 @@
 # Drone Tuner app v3.3.2  (2026-11-30)
 
-Replaced by [v3.4](../v3.4_flight_2026-11-30_CURRENT) for firmware 3.8 (throttle nudge buttons for flying). 3.3.2 still works with 3.8.
+Replaced by [v3.4](../v3.4_flight_2026-11-30) for firmware 3.8 (throttle nudge buttons for flying). 3.3.2 still works with 3.8.
 
 For **Drone.X v3.5 - v3.7** (fine tuner, yaw PID; v3.6 = the relay back; v3.7 = yaw on the floor without tipping). Everything in [3.2](../v3.2_autotune_2026-11-29), plus:
 

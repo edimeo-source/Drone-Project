@@ -149,7 +149,8 @@ static double thrust_cmd(int n){
 #define L_LEG 0.11     /* m: center to the line through two legs (landing-leg footprint) */
 // ---------------------------------------------------------------------------------------------
 // static void ground_axis(double *th, double *w, double tq, double N, double dt)
-//   (no description)
+//   Simulated floor contact for one tilt axis (v3.7 tests): the legs hold the drone up to (mg -
+//   total thrust) x L_LEG; past that it tips onto one side.
 // ---------------------------------------------------------------------------------------------
 /* v3.7: one ground axis (roll or pitch). Flat until the torque beats what the legs can hold,
    then it rotates about the other pair of legs; back on all four when it comes down to 0. */
