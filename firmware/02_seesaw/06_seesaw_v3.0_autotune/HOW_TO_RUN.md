@@ -11,7 +11,7 @@ Ethan DiMeo, Dec 1 2026. This is the seesaw v2 print (one beam on an axle, an ES
 
 ## 1. What is new compared with seesaw v2.1
 
-- **Same wiring and pins**, same commands (`K`, `S`, `G`, `R`, `Q`, `M,left,right`, `O,left,right`, `F`, `B`, `U`, `Z`, `C`), same safety (40° cutoff, stuck-on-a-post stop, heartbeat).
+- **Same wiring and pins**, same commands (`K`, `S`, `G`, `R`, `Q`, `M,left,right`, `O,left,right`, `F`, `B`, `U`, `Z`, `C`), same safety (cutoff now **35°**, was 40°; stuck-on-a-post stop, heartbeat).
 - **New: `AT`** (auto-tune). Two relay tests rock the beam around level for about 15–25 s. Then the motors stop, and Kp, Ki, Kd and the lean offset are set.
 - **New: `FT`** (fine-tune). It runs step trials (+10°, back, −10°, back) and changes one gain per trial. A change is kept only when two trials prove it better. It stops when the steps land inside ±2 %, or when it can't do any better. It also learns the beam's **gravity pull** (`KG`).
 - **New: target smoothing** (`SF`, 0.12 s by default). A new target glides in over about 0.12 s instead of jumping, and the integral holds still while it glides, so a step can't wind it up.
@@ -110,7 +110,7 @@ In the simulator, after AT + FT (Kp 7.71, Ki 9.82, Kd 1.17, KG +3.1 µs), step t
 ## 10. Safety
 
 - **KILL** (button or Esc), **SW1**, a lost heartbeat (500 ms with no `H`) or any stop: both ESCs go to 1000 µs, and you must ARM again.
-- **Past 40°**: the posts stop the beam at 30°, so a reading past 40° means the IMU came loose. The motors stop at once.
+- **Past 35°** (Dec 2: was 40°): the posts stop the beam at 30°, so a reading past 35° means the IMU came loose or the beam got past a post. The motors stop at once, and ARM is refused past 35°.
 - **Stuck on a post for 3 s** with the PID on (counted after the soft start): this means a wrong IMU sign or far too little Kp / T. The motors stop.
 - The auto-tune stops itself if the beam gets 25° from the target. The fine-tune stops itself after two trials in a row that swing too far.
 - No relay: **only unplugging the battery cuts motor power**.
@@ -166,13 +166,13 @@ The fine-tune measured $+3.1\ \mu\text{s}$.
 ## 12. Tests on the PC (`host_tests/run_tests.sh`, gcc)
 
 - **The 12 drone suites, 184 checks**, built from this same code with `-DRIG_SEESAW=0`: identical to drone v3.9 (184 / 184). The seesaw changes don't touch the drone.
-- **seesaw_test, 35 checks**, the seesaw build (`RIG_SEESAW 1`) flying a simulated v2 print with the real 4 ms loop. The model: motor lag 40 ms, 50 Hz ESC frames, bearing friction, stop posts, gyro noise 0.3 °/s. It checks:
+- **seesaw_test, 37 checks**, the seesaw build (`RIG_SEESAW 1`) flying a simulated v2 print with the real 4 ms loop. The model: motor lag 40 ms, 50 Hz ESC frames, bearing friction, stop posts, gyro noise 0.3 °/s. It checks:
   - the mixer (ESC 3 / 4 at 1000 µs) and the A lock;
   - the ±25° limits, `M`, `O`, `Q` and `R`;
   - AT then FT from K = 0 with the beam on a post (overshoot ≤ 3 %, error ≤ 2 % required);
   - a heavy arm;
   - the FT step cut;
-  - the 40° cutoff, the stuck-on-a-post stop with the IMU backwards, and no false stop.
+  - the 35° cutoff, the stuck-on-a-post stop with the IMU backwards, and no false stop.
 - The Seesaw Tuner test reads the firmware's real output (`fw_out/seesaw_at.txt`, `seesaw_ft.txt`, `seesaw_q.txt`, `seesaw_step.txt`): `python tests/test_seesaw_tuner.py` in the tuner's folder.
 
 ## 13. Troubleshooting

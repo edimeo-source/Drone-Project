@@ -3,18 +3,18 @@
  *  File    : firmware/02_seesaw/06_seesaw_v3.0_autotune/host_tests/seesaw_test.c
  *  What    : Host test (seesaw v3.0): the SEESAW build flying a simulated v2 print with the
  *            real 4 ms loop: mixer, A lock, limits, M / O / Q / R, AUTO-TUNE then FINE-TUNE
- *            from K = 0 (overshoot <= 3 %, error <= 2 %), a heavy arm, the FT step cut, 40 deg,
- *            stuck on a post; writes fw_out for the Seesaw Tuner test.
+ *            from K = 0 (overshoot <= 3 %, error <= 2 %), a heavy arm, the FT step cut, the 35
+ *            deg cutoff, stuck on a post; writes fw_out for the Seesaw Tuner test.
  *  Version : seesaw v3.0   |   Date: 2026-12-01
  *  Status  : CURRENT backup rig for the demo. The drone v3.9 project built with rig.h
  *            RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one
- *            PID on the beam angle (A locked to 1), 40 deg cutoff, stuck-on-a-post stop,
- *            targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT) and FINE TUNER (FT).
- *            Same wiring as v2.1. Host tests: the 12 drone suites built from this code with
- *            -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite (35 checks: AT then FT
- *            from K = 0 on a simulated v2 print gives overshoot <= 0.9 % and error <= 0.2 %).
- *            The whole firmware links on the PC in both builds. Runs from the Seesaw Tuner 2.0.
- *            Not yet built in MPLAB.
+ *            PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40),
+ *            stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT)
+ *            and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built
+ *            from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite
+ *            (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 %
+ *            and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from
+ *            the Seesaw Tuner 2.0. Not yet built in MPLAB.
  *  Runs on : a PC (gcc), not the PIC32. Start it with host_tests/run_tests.sh
  * ---------------------------------------------------------------------------------------------
  *  FUNCTIONS IN THIS FILE (each has a title block above it): count_fields(), find_line(),
@@ -32,7 +32,7 @@
 
    Checked: the 2-motor mixer and ESC 3 / 4 off; roll only; target limits; M, O, Q; AUTO-TUNE; FINE
    TUNE to the user's target (overshoot <= 3 %, steady error inside +/-2 %); a heavy side; the
-   40 deg cutoff, the stuck-on-a-post stop with the IMU backwards; and what goes to the PC. */
+   35 deg cutoff, the stuck-on-a-post stop with the IMU backwards; and what goes to the PC. */
 #include "p32xxxx.h"
 #include "sim_harness.h"
 #include "sim_model.h"
@@ -279,12 +279,16 @@ int main(void){
 
     printf("--- safety ---\n");
     rng=6; sim_reset(ss, FREE, 45, 0); tick();                      /* (the free model has no posts) */
-    CHECK(control_arm(2)==0, "beam past 40 deg: ARM refused");
-    sim_reset(ss, FREE, 35, 0); imu_sign=-1; tick();
+    CHECK(control_arm(2)==0, "beam at 45 deg: ARM refused");
+    sim_reset(ss, FREE, 37, 0); tick();
+    CHECK(control_arm(2)==0, "beam at 37 deg (past the 35 deg cutoff): ARM refused");
+    sim_reset(ss, FREE, 30, 0); imu_sign=-1; tick();
     arm(); tuner_command("U,1000"); tuner_command("G");
     loops=0; while (off_reason==0 && loops<2000){ if (loops%25==0) control_heartbeat(2); tick(); loops++; }
     printf("   IMU backwards, no posts: off after %.2f s, off_reason %d, beam %+.0f deg\n", loops*0.004, off_reason, th_r*57.29578);
-    CHECK(off_reason==OFF_TIP && motor_us[1]==1000 && motor_us[2]==1000, "past 40 deg: motors off (OFF_TIP)");
+    CHECK(off_reason==OFF_TIP && motor_us[1]==1000 && motor_us[2]==1000, "past 35 deg: motors off (OFF_TIP)");
+    printf("   (cut off at %.1f deg)\n", fabsf(ang_roll));
+    CHECK(fabsf(ang_roll)>35.0f && fabsf(ang_roll)<37.0f, "the cutoff is at 35 deg (it stopped just past 35)");
     off_reason=0; imu_sign=1; tuner_command("U,100");
     rng=7; sim_reset(ss, DOWEL_ROLL, 0, 0); imu_sign=-1;
     arm(); tuner_command("G");

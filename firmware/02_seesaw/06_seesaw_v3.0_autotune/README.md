@@ -4,7 +4,7 @@
 |---|---|
 | **Version** | seesaw v3.0 |
 | **Date** | 2026-12-01 |
-| **Status** | CURRENT backup rig for the demo. The drone v3.9 project built with rig.h RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one PID on the beam angle (A locked to 1), 40 deg cutoff, stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT) and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite (35 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 % and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from the Seesaw Tuner 2.0. Not yet built in MPLAB. |
+| **Status** | CURRENT backup rig for the demo. The drone v3.9 project built with rig.h RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40), stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT) and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 % and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from the Seesaw Tuner 2.0. Not yet built in MPLAB. |
 | **Board** | PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK, 60 MHz PBCLK) |
 
 ## J12 pinout for this version
@@ -49,8 +49,8 @@ Every `.c` and `.h` file starts with the same pinout in a comment, and every fun
 | `Seesaw.X/bluefruit.c` | Bluefruit LE SPI Friend driver. With rig.h NO_BLE 1 (v3.9) it is empty functions: nothing is ever connected or sent and SPI1 only talks to the IMU. NO_BLE 0 builds the full driver (v3.2 - v3.8). |
 | `Seesaw.X/bluefruit.h` | Bluetooth functions and shared link state. |
 | `Seesaw.X/config.bits` | Configuration bits (120 MHz SYSCLK, 60 MHz PBCLK). `#include`d by main.c, never added as a source file. |
-| `Seesaw.X/control.c` | The 4 ms control loop (Timer4 interrupt): IMU -> filter -> smoothed target -> the beam PID (+ lean offset, gravity pull KG) -> seesaw mixer ESC 1 = T + RC, ESC 2 = T - RC (ESC 3 / 4 at 1000 us), plus arming, soft start, the 40 deg cutoff, the stuck-on-a-post stop and the heartbeat. The auto-tune and the fine tuner's trials run here too. |
-| `Seesaw.X/control.h` | Control-loop variables, the seesaw limits (TIP_LIMIT 40, SP_LIMIT 25, POST_ANGLE 28 for 3 s) and the stop reasons (OFF_POST = 7). |
+| `Seesaw.X/control.c` | The 4 ms control loop (Timer4 interrupt): IMU -> filter -> smoothed target -> the beam PID (+ lean offset, gravity pull KG) -> seesaw mixer ESC 1 = T + RC, ESC 2 = T - RC (ESC 3 / 4 at 1000 us), plus arming, soft start, the 35 deg cutoff, the stuck-on-a-post stop and the heartbeat. The auto-tune and the fine tuner's trials run here too. |
+| `Seesaw.X/control.h` | Control-loop variables, the seesaw limits (TIP_LIMIT 35, SP_LIMIT 25, POST_ANGLE 28 for 3 s) and the stop reasons (OFF_POST = 7). |
 | `Seesaw.X/delay.c` | Timer3 millisecond delays. |
 | `Seesaw.X/delay.h` | Delay functions. |
 | `Seesaw.X/finetune.c` | Fine tuner (FT, v3.5): step trials up / back / down / back on the real drone, scored the same way every time; one gain change per trial, kept only if two trials agree; learns the lean offset and the dowel pull; reports dowel friction. |
@@ -76,7 +76,7 @@ Every `.c` and `.h` file starts with the same pinout in a comment, and every fun
 | `host_tests/imu_mount_test.c` | Host test (v3.4): tilts the drone by hand through the real imu_calc() with the IMU board turned all 4 ways (built once per IMU_X_POINTS) and reproduces v3.3's pitch / roll swap. |
 | `host_tests/mix_test.c` | Host test: the two PIDs, the 4-motor mixer signs, one axis at a time, every v3.x command including O (live +/- per motor), and the step-test dumps. |
 | `host_tests/run_tests.sh` | Runs every host test with gcc (Linux, macOS or WSL). |
-| `host_tests/seesaw_test.c` | Host test (seesaw v3.0): the SEESAW build flying a simulated v2 print with the real 4 ms loop: mixer, A lock, limits, M / O / Q / R, AUTO-TUNE then FINE-TUNE from K = 0 (overshoot <= 3 %, error <= 2 %), a heavy arm, the FT step cut, 40 deg, stuck on a post; writes fw_out for the Seesaw Tuner test. |
+| `host_tests/seesaw_test.c` | Host test (seesaw v3.0): the SEESAW build flying a simulated v2 print with the real 4 ms loop: mixer, A lock, limits, M / O / Q / R, AUTO-TUNE then FINE-TUNE from K = 0 (overshoot <= 3 %, error <= 2 %), a heavy arm, the FT step cut, the 35 deg cutoff, stuck on a post; writes fw_out for the Seesaw Tuner test. |
 | `host_tests/sim_ble.c` | Host test: the Bluetooth driver against a simulated Bluefruit module (RUN_BEGIN with dec and kind). |
 | `host_tests/sim_harness.h` | Host test support (v3.5): runs the real 4 ms loop on sim_model.h and does what main() does between loops; step-test scoring written apart from finetune.c. |
 | `host_tests/sim_model.h` | One physics model for the dowel, the ground, free flight and (v3.0) the seesaw: arm length and IMU sign are settable. |

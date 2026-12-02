@@ -7,13 +7,13 @@
  *  Version : seesaw v3.0   |   Date: 2026-12-01
  *  Status  : CURRENT backup rig for the demo. The drone v3.9 project built with rig.h
  *            RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one
- *            PID on the beam angle (A locked to 1), 40 deg cutoff, stuck-on-a-post stop,
- *            targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT) and FINE TUNER (FT).
- *            Same wiring as v2.1. Host tests: the 12 drone suites built from this code with
- *            -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite (35 checks: AT then FT
- *            from K = 0 on a simulated v2 print gives overshoot <= 0.9 % and error <= 0.2 %).
- *            The whole firmware links on the PC in both builds. Runs from the Seesaw Tuner 2.0.
- *            Not yet built in MPLAB.
+ *            PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40),
+ *            stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT)
+ *            and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built
+ *            from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite
+ *            (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 %
+ *            and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from
+ *            the Seesaw Tuner 2.0. Not yet built in MPLAB.
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------
@@ -65,7 +65,7 @@
 //   - one PID on the beam angle (the drone's roll PID): ESC 1 LEFT arm (pin 11) = T + RC,
 //     ESC 2 RIGHT arm (pin 12) = T - RC. ESC 3 / 4 (pins 21, 19) stay at 1000 us: leave them empty.
 //   - the IMU on the hub seat, X arrow ALONG THE AXLE, roll + = LEFT arm up (rig.h IMU_X_POINTS 'F').
-//   - motors off past 40 deg (the posts are at 30), and after 3 s sitting on a post with the PID on.
+//   - motors off past 35 deg (Dec 2: was 40; the posts are at 30), and after 3 s sitting on a post with the PID on.
 //   - targets -25..25 deg; R,from,to,ms step tests; Q,ms,a1,a2,.. sequences (up to 5 angles).
 //   - USB only (NO_RELAY 1, NO_BLE 1): the PC (Seesaw Tuner 2.0) sends the commands and the heartbeat.
 //   The drone's pitch and yaw code is still here but never runs (A is always 1 = ROLL).
@@ -182,7 +182,7 @@ void print_help(void)
     putsU2(" stop and the new Kp, Ki, Kd + lean offset are set. Check with R,0,10,3000.");
     putsU2(" FINE TUNE after it: FT (10 deg steps) or FT,15. Step trials, one gain change at a time, ~1-2 min,");
     putsU2(" then the best gains are set. FTX stops it.  Sequence: Q,2000,0,15,-15,10,0.");
-    putsU2(" Motors off past 40 deg, or after 3 s on a stop post with the PID on.");
+    putsU2(" Motors off past 35 deg, or after 3 s on a stop post with the PID on.");
     tuner_help();
     putsU2("");
     return;
@@ -230,15 +230,15 @@ void report(char *s)
 
 // ---------------------------------------------------------------------------------------------
 // const char *off_text(int why)
-//   Returns the reason the motors were turned off (and the relay opened), as text (SW1, IMU,
-//   tip, remote STOP, link lost, yaw going the wrong way).
+//   Returns why the motors were turned off, as text (SW1, IMU, beam past 35 deg, stuck on a
+//   post, KILL, heartbeat lost).
 // ---------------------------------------------------------------------------------------------
 const char *off_text(int why)
 {
     if (why==OFF_SW1) return "SW1 pressed";
     if (why==OFF_IMU) return "IMU stopped answering";
 #if RIG_SEESAW
-    if (why==OFF_TIP) return "beam past 40 deg";
+    if (why==OFF_TIP) return "beam past 35 deg";
     if (why==OFF_POST) return "stuck on a stop post for 3 s";
 #endif
     if (why==OFF_TIP) return "pitch or roll past 60 deg";
@@ -342,7 +342,7 @@ void handle_line(char *line, int phone)
         if (control_arm(source)) tuner_reply("ARMED: relay on, ESCs at 1000 us - wait 2 s, then start");
 #endif
 #if RIG_SEESAW
-        else tuner_reply("DISARMED,ARM refused - needs calibration, SW1 up, beam within 40 deg, motors off");
+        else tuner_reply("DISARMED,ARM refused - needs calibration, SW1 up, beam within 35 deg, motors off");
 #else
         else tuner_reply("DISARMED,ARM refused - needs calibration, SW1 up, within 60 deg, motors off");
 #endif
@@ -509,7 +509,7 @@ int main(void)
 #endif
                 if (off_reason==OFF_IMU) putsU2(" IMU stopped answering - motors off. Press Calibrate (C) or c.");
 #if RIG_SEESAW
-                if (off_reason==OFF_TIP) putsU2(" Beam past 40 deg - motors off (1000 us). IMU loose, or the beam fell off?");
+                if (off_reason==OFF_TIP) putsU2(" Beam past 35 deg - motors off (1000 us). IMU loose, or the beam fell off?");
                 if (off_reason==OFF_POST) putsU2(" Stuck on a stop post for 3 s with the PID on - motors off. Wrong IMU direction (left arm up must read +), or Kp / T far too low.");
 #elif NO_RELAY
                 if (off_reason==OFF_TIP) putsU2(" Pitch or roll past 60 deg - motors off (1000 us).");

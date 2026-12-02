@@ -3,19 +3,19 @@
  *  File    : firmware/02_seesaw/06_seesaw_v3.0_autotune/Seesaw.X/control.c
  *  What    : The 4 ms control loop (Timer4 interrupt): IMU -> filter -> smoothed target -> the
  *            beam PID (+ lean offset, gravity pull KG) -> seesaw mixer ESC 1 = T + RC, ESC 2 =
- *            T - RC (ESC 3 / 4 at 1000 us), plus arming, soft start, the 40 deg cutoff, the
+ *            T - RC (ESC 3 / 4 at 1000 us), plus arming, soft start, the 35 deg cutoff, the
  *            stuck-on-a-post stop and the heartbeat. The auto-tune and the fine tuner's trials
  *            run here too.
  *  Version : seesaw v3.0   |   Date: 2026-12-01
  *  Status  : CURRENT backup rig for the demo. The drone v3.9 project built with rig.h
  *            RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one
- *            PID on the beam angle (A locked to 1), 40 deg cutoff, stuck-on-a-post stop,
- *            targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT) and FINE TUNER (FT).
- *            Same wiring as v2.1. Host tests: the 12 drone suites built from this code with
- *            -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite (35 checks: AT then FT
- *            from K = 0 on a simulated v2 print gives overshoot <= 0.9 % and error <= 0.2 %).
- *            The whole firmware links on the PC in both builds. Runs from the Seesaw Tuner 2.0.
- *            Not yet built in MPLAB.
+ *            PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40),
+ *            stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT)
+ *            and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built
+ *            from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite
+ *            (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 %
+ *            and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from
+ *            the Seesaw Tuner 2.0. Not yet built in MPLAB.
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------
@@ -313,13 +313,10 @@ void ref_step(float sp, volatile float *r, float *v, int wrap)
 
 // ---------------------------------------------------------------------------------------------
 // void __ISR(_TIMER_4_VECTOR, IPL5SOFT) Controller(void)
-//   Timer4 interrupt, every 4 ms: IMU -> filter -> heading -> targets -> smoothed references ->
-//   roll, pitch and yaw PIDs (+ lean offsets, the dowel pull on A,1 / A,2; in Yaw only roll and
-//   pitch hold it LEVEL, their integrals only while a side lifts) -> 4-motor mixer (the
-//   integrals start when the soft start first reaches T and keep running when T changes in
-//   flight), all four lowered by YC^2 / (2 (T - 1000)) so a yaw push adds no lift; plus every
-//   safety check (60 deg, spin guard, heading 270 deg from target, heartbeat, SW1, IMU), each
-//   opening the relay.
+//   Timer4 interrupt, every 4 ms: IMU -> filter -> smoothed target -> the beam PID (+ lean
+//   offset, gravity pull KG) -> ESC 1 = T + RC, ESC 2 = T - RC; plus the 35 deg cutoff, the
+//   stuck-on-a-post stop, the heartbeat, the auto-tune and the fine tuner's trials. (The
+//   drone's pitch / yaw code is compiled but never runs: A is always 1.)
 // ---------------------------------------------------------------------------------------------
 void __ISR(_TIMER_4_VECTOR, IPL5SOFT) Controller(void)
 {
@@ -647,8 +644,8 @@ void motors_off(void)
 
 // ---------------------------------------------------------------------------------------------
 // int control_arm(int source)
-//   ARM: safety checks, 1000 us to every ESC, THEN close the relay (RK4 high) so the ESCs power
-//   up seeing 'stop'; starts the 2 s ESC wait and the heartbeat clock.
+//   ARM: safety checks (calibrated, SW1 up, beam within 35 deg, motors off), 1000 us to the
+//   ESCs (no relay: NO_RELAY 1), then the 2 s ESC wait and the heartbeat clock.
 // ---------------------------------------------------------------------------------------------
 // ARM: checks, then 1000 us to all ESCs, THEN the relay closes (ESCs power up seeing "stop").
 // Same relay logic as your tested main_bluefruit_relay_test.c: RK4 HIGH = motor power on.
