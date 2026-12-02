@@ -1,8 +1,10 @@
-# Seesaw Tuner v1.1 (PC, USB only, replaces PuTTY for the seesaw)  (2026-12-01)  - CURRENT
+# Seesaw Tuner v1.1 (PC, USB only, replaces PuTTY for the seesaw)  (2026-12-01)
 
 Pairs with: **Seesaw.X v2.1 (current; v2.0 over USB too)** ([`firmware/02_seesaw/05_seesaw_v2.1_usb_only`](../../../firmware/02_seesaw/05_seesaw_v2.1_usb_only), guide: [`HOW_TO_RUN.md`](../../../firmware/02_seesaw/05_seesaw_v2.1_usb_only/HOW_TO_RUN.md) section 7).
 
 **v1.1 (Dec 1): USB only.** The Mode list is just **USB serial → PIC32** (the default) and the demo: seesaw 2.1 has no Bluetooth. The launcher no longer installs `bleak`. Everything else is v1.
+
+Replaced the same day by [v2.0](../v2.0_autotune_finetune_2026-12-01_CURRENT) (auto-tune + fine-tune) for seesaw 3.0.
 
 
 The PuTTY replacement for the seesaw. One window with the PID gains (sliders + exact numbers, sent as you change them),

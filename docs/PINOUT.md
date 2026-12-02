@@ -328,7 +328,7 @@ PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
 ```
 
-### Seesaw.X v2.1 - USB only (no Bluetooth, no PDB, no relay): the seesaw v2 print run from the Seesaw Tuner  (CURRENT seesaw)  (2026-12-01)
+### Seesaw.X v2.1 - USB only (no Bluetooth, no PDB, no relay): the seesaw v2 print run from the Seesaw Tuner  (2026-12-01)
 
 [`firmware/02_seesaw/05_seesaw_v2.1_usb_only`](../firmware/02_seesaw/05_seesaw_v2.1_usb_only)
 
@@ -345,6 +345,28 @@ Motor power ...... NO relay, NO PDB (v2.1): battery -> plug-in Y lead -> both ES
                    every stop = 1000 us to the ESCs; pull the battery to cut motor power
 PIC32 + IMU power  the laptop's USB, which is also the only link (Seesaw Tuner 1.1; no Bluetooth: rig.h NO_BLE 1)
 Free J12 pins .... 17 and 40 (old Bluefruit)
+PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
+  pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
+Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13
+```
+
+### Seesaw.X v3.0 - the drone v3.9 code on the seesaw: AUTO-TUNE + FINE-TUNE on the beam, USB only  (CURRENT seesaw)  (2026-12-01)
+
+[`firmware/02_seesaw/06_seesaw_v3.0_autotune`](../firmware/02_seesaw/06_seesaw_v3.0_autotune)
+
+```text
+IMU LSM6DSO (SPI1 mode 3, CS on pin 16)
+  3V3 pin 1   GND pin 6   SCL/SCK pin 23 (RD1)   SDA/MOSI pin 37 (RD10)
+  SDO/MISO pin 7 (RA14)   CS pin 16 (RK1)
+IMU on the hub seat: X arrow ALONG THE AXLE, 'L' side toward ESC 1 -> beam angle = roll, + = LEFT arm up
+ESC 1 LEFT arm ... signal J12 pin 11 (RD0 -> OC1)   ground pin 14
+ESC 2 RIGHT arm .. signal J12 pin 12 (RF2 -> OC2)   ground pin 20
+ESC 3 / 4 outputs  pins 21 / 19 held at 1000 us, nothing plugged in
+ESC red 5 V wires . NOT connected
+Motor power ...... NO relay, NO PDB: battery -> plug-in Y lead -> both ESCs (same as v2.1)
+                   every stop = 1000 us to the ESCs; pull the battery to cut motor power
+PIC32 + IMU power  the laptop's USB, which is also the only link (Seesaw Tuner 2.0; no Bluetooth: rig.h NO_BLE 1)
+Free J12 pins .... 17 and 40 (old Bluefruit), 33 and 34 (old relay)
 PC serial (PuTTY / PID tuner) . UART2 over the J11 USB port, 115200 baud
   pins 8 (RG6) and 10 (RB14) are the PC link: never wire them, never press SW3
 Kit LEDs LED1-3 = RH0-RH2   SW1 = RB12   SW2 = RB13

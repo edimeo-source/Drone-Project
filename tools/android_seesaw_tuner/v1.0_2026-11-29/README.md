@@ -1,7 +1,7 @@
 # Seesaw Tuner app v1.0  (2026-11-29)
 
-**Not used with seesaw 2.1:** v2.1 has no Bluetooth, so the seesaw runs from the Seesaw Tuner 1.1 on the PC over USB
-([`tools/pc_seesaw_tuner/v1.1_usb_2026-12-01_CURRENT`](../../pc_seesaw_tuner/v1.1_usb_2026-12-01_CURRENT)).
+**Not used with seesaw 2.1 or 3.0:** they have no Bluetooth, so the seesaw runs from the Seesaw Tuner on the PC over USB
+([`tools/pc_seesaw_tuner/v2.0_autotune_finetune_2026-12-01_CURRENT`](../../pc_seesaw_tuner/v2.0_autotune_finetune_2026-12-01_CURRENT)).
 
 For **Seesaw.X v2.0** (the seesaw v2 print, one PID on two ESCs). Built from the Drone Tuner 3.2 (same Bluetooth code and look),
 with its own package (`edu.dtcc.elc275.seesaw`), so it installs **next to** the Drone Tuner.

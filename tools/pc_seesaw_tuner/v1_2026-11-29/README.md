@@ -2,7 +2,7 @@
 
 Pairs with: **Seesaw.X v2.0** ([`firmware/02_seesaw/04_seesaw_v2`](../../../firmware/02_seesaw/04_seesaw_v2), guide: [`HOW_TO_RUN.md`](../../../firmware/02_seesaw/04_seesaw_v2/HOW_TO_RUN.md) section 7).
 
-Replaced by [v1.1](../v1.1_usb_2026-12-01_CURRENT) (USB only) for seesaw 2.1.
+Replaced by [v1.1](../v1.1_usb_2026-12-01) (USB only) for seesaw 2.1, then by [v2.0](../v2.0_autotune_finetune_2026-12-01_CURRENT) (auto-tune + fine-tune) for seesaw 3.0.
 
 
 The PuTTY replacement for the seesaw. One window with the PID gains (sliders + exact numbers, sent as you change them),
