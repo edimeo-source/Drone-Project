@@ -7,13 +7,13 @@
  *  Version : seesaw v3.0   |   Date: 2026-12-01
  *  Status  : CURRENT backup rig for the demo. The drone v3.9 project built with rig.h
  *            RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one
- *            PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40),
- *            stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT)
- *            and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built
- *            from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite
- *            (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 %
- *            and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from
- *            the Seesaw Tuner 2.0. Not yet built in MPLAB.
+ *            PID on the beam angle (A locked to 1), 35 deg cutoff and auto-tune / fine-tune
+ *            stop (Dec 2; were 40 and 25), stuck-on-a-post stop, targets -25..25, Q sequences,
+ *            and the drone's AUTO-TUNE (AT) and FINE TUNER (FT). Same wiring as v2.1. Host
+ *            tests: the 12 drone suites built from this code with -DRIG_SEESAW=0 (184 / 184,
+ *            same as v3.9) + the seesaw suite (38 checks: AT then FT from K = 0 on a simulated
+ *            v2 print gives overshoot <= 0.9 % and error <= 0.2 %). The whole firmware links on
+ *            the PC in both builds. Runs from the Seesaw Tuner 2.0. Not yet built in MPLAB.
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------
@@ -771,7 +771,11 @@ void finetune_start(int axis)
     }
     else{
         W=W_RP; calm_deg=1.0f; calm_rate=10.0f; abort_deg=ft_amp+12.0f; ts_goal=1.5f;
+#if RIG_SEESAW
+        if (abort_deg<35.0f) abort_deg=35.0f;           // seesaw (Dec 2: was 25): a trial stops 35 deg from its target
+#else
         if (abort_deg<25.0f) abort_deg=25.0f;
+#endif
     }
     j_b_sum=0; j_b_n=0;
     fric_sum=0; fric_n=0; recover=0;

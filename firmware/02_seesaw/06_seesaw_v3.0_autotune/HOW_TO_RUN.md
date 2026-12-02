@@ -112,7 +112,7 @@ In the simulator, after AT + FT (Kp 7.71, Ki 9.82, Kd 1.17, KG +3.1 µs), step t
 - **KILL** (button or Esc), **SW1**, a lost heartbeat (500 ms with no `H`) or any stop: both ESCs go to 1000 µs, and you must ARM again.
 - **Past 35°** (Dec 2: was 40°): the posts stop the beam at 30°, so a reading past 35° means the IMU came loose or the beam got past a post. The motors stop at once, and ARM is refused past 35°.
 - **Stuck on a post for 3 s** with the PID on (counted after the soft start): this means a wrong IMU sign or far too little Kp / T. The motors stop.
-- The auto-tune stops itself if the beam gets 25° from the target. The fine-tune stops itself after two trials in a row that swing too far.
+- The auto-tune stops itself if the beam gets **35°** from the target (Dec 2: was 25°). A fine-tune trial ends if the beam gets 35° from its target (or step + 12°, whichever is larger), and the fine-tune stops after two such trials in a row. With the target at 0, the 35° cutoff above stops the motors at the same point.
 - No relay: **only unplugging the battery cuts motor power**.
 
 ## 11. The math
@@ -166,7 +166,7 @@ The fine-tune measured $+3.1\ \mu\text{s}$.
 ## 12. Tests on the PC (`host_tests/run_tests.sh`, gcc)
 
 - **The 12 drone suites, 184 checks**, built from this same code with `-DRIG_SEESAW=0`: identical to drone v3.9 (184 / 184). The seesaw changes don't touch the drone.
-- **seesaw_test, 37 checks**, the seesaw build (`RIG_SEESAW 1`) flying a simulated v2 print with the real 4 ms loop. The model: motor lag 40 ms, 50 Hz ESC frames, bearing friction, stop posts, gyro noise 0.3 °/s. It checks:
+- **seesaw_test, 38 checks**, the seesaw build (`RIG_SEESAW 1`) flying a simulated v2 print with the real 4 ms loop. The model: motor lag 40 ms, 50 Hz ESC frames, bearing friction, stop posts, gyro noise 0.3 °/s. It checks:
   - the mixer (ESC 3 / 4 at 1000 µs) and the A lock;
   - the ±25° limits, `M`, `O`, `Q` and `R`;
   - AT then FT from K = 0 with the beam on a post (overshoot ≤ 3 %, error ≤ 2 % required);
@@ -181,7 +181,7 @@ The fine-tune measured $+3.1\ \mu\text{s}$.
 |---|---|
 | `Start blocked` | ARM, wait 2 s; the tuner must be connected (heartbeat). |
 | `ATFAIL ... never swung` | T too low (try 1520), or the axle binds. |
-| `ATFAIL ... swung too far` / `swing too big` | Lower d1 (30) or d2 (20). |
+| `ATFAIL ... swung too far` (35° from the target) / `swing too big` | Lower d1 (30) or d2 (20): `ATS,30,20`. |
 | `ATFAIL ... swing too small` | Raise d1 (50) or d2 (40). |
 | `ATFAIL ... too much push just to hold level` | One arm is much heavier: balance it (or move the battery lead). |
 | `FTFAIL,13` | No gains yet: run AT first (or set K). |

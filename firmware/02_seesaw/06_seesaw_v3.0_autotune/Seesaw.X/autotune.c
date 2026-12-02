@@ -6,13 +6,13 @@
  *  Version : seesaw v3.0   |   Date: 2026-12-01
  *  Status  : CURRENT backup rig for the demo. The drone v3.9 project built with rig.h
  *            RIG_SEESAW 1: ESC 1 left = T + RC, ESC 2 right = T - RC, ESC 3 / 4 at 1000 us, one
- *            PID on the beam angle (A locked to 1), 35 deg cutoff (Dec 2; was 40),
- *            stuck-on-a-post stop, targets -25..25, Q sequences, and the drone's AUTO-TUNE (AT)
- *            and FINE TUNER (FT). Same wiring as v2.1. Host tests: the 12 drone suites built
- *            from this code with -DRIG_SEESAW=0 (184 / 184, same as v3.9) + the seesaw suite
- *            (37 checks: AT then FT from K = 0 on a simulated v2 print gives overshoot <= 0.9 %
- *            and error <= 0.2 %). The whole firmware links on the PC in both builds. Runs from
- *            the Seesaw Tuner 2.0. Not yet built in MPLAB.
+ *            PID on the beam angle (A locked to 1), 35 deg cutoff and auto-tune / fine-tune
+ *            stop (Dec 2; were 40 and 25), stuck-on-a-post stop, targets -25..25, Q sequences,
+ *            and the drone's AUTO-TUNE (AT) and FINE TUNER (FT). Same wiring as v2.1. Host
+ *            tests: the 12 drone suites built from this code with -DRIG_SEESAW=0 (184 / 184,
+ *            same as v3.9) + the seesaw suite (38 checks: AT then FT from K = 0 on a simulated
+ *            v2 print gives overshoot <= 0.9 % and error <= 0.2 %). The whole firmware links on
+ *            the PC in both builds. Runs from the Seesaw Tuner 2.0. Not yet built in MPLAB.
  *  Board   : PIC32MZ2048EFM144 EF Starter Kit, MPLAB X 6.15, XC32, config.bits (120 MHz SYSCLK,
  *            60 MHz PBCLK)
  * ---------------------------------------------------------------------------------------------
@@ -55,7 +55,11 @@
 #define LOOP_S          0.004f  // s per loop
 #define AT_KA0          1.5f    // stage 1 angle hold: rate target = 1.5 x angle error (deg/s per deg)
 #define AT_WREF_MAX     30.0f   // ... at most +/-30 deg/s
+#if RIG_SEESAW
+#define AT_ABORT_DEG    35.0f   // seesaw (Dec 2: was 25): stop if the beam gets this far from the target
+#else
 #define AT_ABORT_DEG    25.0f   // stop if the axis gets this far from the target
+#endif
 #define AT_ABORT_YAW    90.0f   // ... yaw (on the ground the heading swings wider)
 #define AT_BIAS_MAX     150.0f  // us: the bias may not grow past this
 #define AT_BIAS_MAX_YAW 200.0f  // ... yaw
@@ -256,7 +260,7 @@ float autotune_step(float angle, float rate, float sp, int ramp_is_done)
     if (at_state==0) return 0;
     t_stage++;
 
-    // more than 25 deg from the target once at the throttle: stop. (During the soft start it may
+    // more than AT_ABORT_DEG (25 deg, seesaw 35) from the target once at the throttle: stop. (During the soft start it may
     // still be resting on a stop far away; the relay brings it over as the thrust builds.)
     if (at_state>=2 && (angle-sp>abort_deg || sp-angle>abort_deg)){
         finish(AT_FAIL_ANGLE);
@@ -405,13 +409,16 @@ const char *autotune_fail_text(int code)
     switch (code){
     case AT_FAIL_NONE:     return "ok";
 #if RIG_SEESAW
+    case AT_FAIL_ANGLE:    return "swung too far from the target (35 deg) - lower the relay sizes (ATS), e.g. ATS,30,20";
     case AT_FAIL_STOPPED:  return "stopped (KILL, heartbeat, SW1, 35 deg, stuck on a post, or IMU)";
     case AT_FAIL_TIMEOUT1: return "the beam never swung - is the throttle T high enough (about 1500)? does the axle turn freely?";
     case AT_FAIL_BIAS:     return "needed too much push just to hold level (150 us) - balance the beam first (one side much heavier?)";
 #else
     case AT_FAIL_STOPPED:  return "stopped (KILL, heartbeat, SW1, 60 deg or IMU)";
 #endif
+#if !RIG_SEESAW
     case AT_FAIL_ANGLE:    return "swung too far from the target (25 deg, yaw 90) - lower the relay sizes (ATS). Yaw: also check the props (FL, RR CCW; FR, RL CW)";
+#endif
 #if !RIG_SEESAW
     case AT_FAIL_TIMEOUT1: return "the rate never swung - is the dowel on this axis? is the throttle high enough? (yaw: the floor grips it: 20 us more throttle, or a smoother floor)";
 #endif
